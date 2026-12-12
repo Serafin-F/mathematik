@@ -20,7 +20,7 @@ const INHALTE = {
     { thema: 'Koordinatensystem', farbe: '#1f7f85', eintraege: [
       { art: 'Übung', name: 'Koordinatensystem', text: 'Punkte ablesen, einzeichnen, Quadranten', link: 'uebungen/uebungen-1-schularbeit.html#t6' } ] },
     { thema: 'Brüche', farbe: '#24804a', eintraege: [
-      { art: 'Spiel', name: 'Bruch-Kanone', text: 'Einstieg: darstellen, umwandeln, kürzen, erweitern, vergleichen und ordnen', link: 'spiele/brueche.html' },
+      { art: 'Spiel', name: 'Balkensturz', text: 'Einstieg: darstellen, umwandeln, kürzen, erweitern, vergleichen und ordnen', link: 'spiele/brueche.html' },
       { art: 'Übung', name: 'Bruchrechnen-Trainer', text: 'Addieren, subtrahieren, dividieren, kürzen und Bruchteile berechnen', link: 'uebungen/bruchrechnen.html' } ] },
     { thema: 'Spiegeln', farbe: '#2f6fb5', eintraege: [
       { art: 'Erklärung', name: 'Punkte spiegeln', text: 'Punkte an einer Achse spiegeln', link: 'erklaerungen/spiegeln.html' } ] },
@@ -29,3 +29,9 @@ const INHALTE = {
   ],
   3: [], 4: []
 };
+
+/* Steht bei jeder Klasse ganz oben. */
+const FUER_ALLE = [
+  { thema: 'Zeichnen und konstruieren', farbe: '#5a6274', eintraege: [
+    { art: 'Werkzeug', name: 'Geo-Tafel', text: 'Digitale Tafel mit Stift, Geodreieck und Zirkel', link: 'https://serafin-f.github.io/konstruktionen/' } ] }
+];

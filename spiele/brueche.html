@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>Bruch-Kanone</title>
+<title>Balkensturz</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{height:100%}
@@ -240,7 +240,7 @@ const finish=won=>{state='end';const l=G.l,L=LEVELS[l],before=total();let head,b
   ${won&&l<lastL?'<button class="go" id="nextlv">Nächstes Level</button>':`<button class="go" id="again">${won||L.endless?'Nochmal spielen':'Level wiederholen'}</button>`}<div class="row">${won&&l<lastL?'<button class="btn" id="again">Nochmal</button>':''}<button class="btn" id="menu">Übersicht</button></div>`)};
 const menu=()=>{state='menu';G=null;$('#hud').hidden=true;ui.className='screen';ui.hidden=false;
   const open=i=>i===0||save.free||save.medal[i-1]>0;
-  ui.innerHTML=`<div class="box"><a class="back" href="https://serafin-f.github.io/mathematik/2-klasse/">← Mathematik, 2. Klasse</a><h1>Bruch-Kanone</h1><p class="sub">Brüche darstellen, umwandeln, kürzen, erweitern, vergleichen und ordnen</p><p class="eq" style="display:inline-block">Gesamtpunkte: ${n(total())}</p><p class="sub">Es zählt das beste Ergebnis jedes geschafften Levels und dein Rekord im Endlos-Level.</p>
+  ui.innerHTML=`<div class="box"><a class="back" href="https://serafin-f.github.io/mathematik/2-klasse/">← Mathematik, 2. Klasse</a><h1>Balkensturz</h1><p class="sub">Brüche darstellen, umwandeln, kürzen, erweitern, vergleichen und ordnen</p><p class="eq" style="display:inline-block">Gesamtpunkte: ${n(total())}</p><p class="sub">Es zählt das beste Ergebnis jedes geschafften Levels und dein Rekord im Endlos-Level.</p>
   <p>Auf deiner Kanone steht, welcher Balken gesucht ist. Du kannst immer nur den <b>untersten Balken einer Spalte</b> treffen. Tippe auf die Spalte, um zu schießen. Am Computer geht es auch mit der Maus oder mit den Pfeiltasten und der Leertaste. Ein Treffer lässt den Balken verschwinden. Von oben kommen laufend neue Balken. Wird eine Spalte zu lang, kostet das ein Leben.
   <b>Du hast 3 Leben (◆◆◆ oben in der Mitte).</b> Jeder falsche Schuss kostet ein Leben und bringt einen Balken dazu. Für ein Level brauchst du ${GOAL} Treffer.</p>
   <div class="list">${LEVELS.map((L,i)=>`<button class="lvl" style="--c:${L.c}" data-l="${i}" ${open(i)?'':'disabled'}><span class="no">${L.endless?'∞':i+1}</span><span><b>${L.name}</b><small>${toHTML(L.desc)}${!L.endless&&save.pts[i]?` · bestes Ergebnis ${n(save.pts[i])} P`:''}</small></span>${L.endless?`<em>Rekord ${n(save.best)}</em>`:`<em class="m${save.medal[i]}">${['offen','Bronze','Silber','Gold'][save.medal[i]]}</em>`}</button>`).join('')}</div>
