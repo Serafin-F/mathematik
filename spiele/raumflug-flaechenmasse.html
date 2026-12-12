@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Raumflug – Flächenmaße umrechnen</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{background:#070b1a;color:#eef2ff;font:16px/1.45 "Segoe UI",system-ui,-apple-system,sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none}
+canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:block}
+button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:3px solid #7ee8ff;outline-offset:2px}
+button:disabled{opacity:.4;cursor:default}
+.screen{position:fixed;inset:0;overflow:auto;padding:max(16px,env(safe-area-inset-top)) 16px 24px;z-index:2}
+.screen[hidden],#hud[hidden]{display:none}
+.box{max-width:680px;margin:0 auto}
+.dim{background:#070b1ae6;display:flex}
+.dim .box{margin:auto;text-align:center;display:grid;gap:14px;justify-items:center}
+h1{font-size:clamp(30px,7vw,46px);line-height:1.05}
+h2{font-size:clamp(24px,5vw,34px);line-height:1.15}
+.sub{color:#a9b4dc;margin:6px 0 14px}
+.list{display:grid;gap:8px;margin:14px 0}
+.lvl{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:12px;align-items:center;text-align:left;background:#141b38e8;border:1px solid #34407a;border-radius:12px;padding:11px 14px;min-height:64px}
+.lvl:hover:not(:disabled){border-color:#7ee8ff}
+.lvl .no{font-size:26px;font-weight:800;color:#7ee8ff;text-align:center}
+.lvl b{display:block;font-size:17px}
+.lvl small{color:#a9b4dc;font-size:14px}
+.lvl em{font-style:normal;font-weight:800;font-size:13px;white-space:nowrap;border-radius:6px;padding:3px 9px;border:1px solid #34407a;color:#a9b4dc}
+.lvl em.m3{background:#f4c531;color:#2b2000}.lvl em.m2{background:#d3dbe4;color:#172033}.lvl em.m1{background:#d08a55;color:#2b1405}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.btn{min-height:48px;padding:0 18px;border-radius:10px;border:1px solid #4a58a0;background:#141b38;font-weight:700}
+.btn.on{background:#7ee8ff;border-color:#7ee8ff;color:#05202a}
+.go{min-height:56px;padding:0 30px;border-radius:12px;border:0;background:#7ee8ff;color:#05202a;font-weight:800;font-size:19px}
+#hud{position:fixed;left:0;right:0;top:0;z-index:1;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:max(8px,env(safe-area-inset-top)) 10px 8px;pointer-events:none;font-weight:800;font-variant-numeric:tabular-nums}
+#hud span{background:#141b38d9;border-radius:8px;padding:6px 10px;white-space:nowrap}
+#hud button{pointer-events:auto;min-height:44px;min-width:52px}
+#shield{color:#7ee8ff;letter-spacing:3px}
+.eq{font-size:clamp(22px,5.5vw,32px);font-weight:800;background:#141b38;border:2px solid #34407a;border-radius:12px;padding:12px 18px}
+.bad{color:#ff8a8a}.good{color:#7dffa8}
+ul{list-style:none;display:grid;gap:4px;font-size:16px;color:#cdd5f5;max-height:28vh;overflow:auto;width:100%}
+label{display:flex;gap:8px;align-items:center;min-height:44px;color:#a9b4dc;font-size:15px;margin-top:10px}
+label input{width:20px;height:20px}
+.back{display:inline-flex;align-items:center;min-height:44px;color:#a6adbd;font-weight:700;text-decoration:none}
+.back:hover{color:#f2c14e}
+</style>
+</head>
+<body>
+<canvas id="c" aria-label="Spielfeld"></canvas>
+<div id="hud" hidden>
+  <span id="lv"></span><span id="shield"></span><span id="score"></span><button class="btn" id="pause" aria-label="Pause">II</button>
+</div>
+<div class="screen" id="ui"></div>
+<script>
+/* ===== Aufgabenlogik: Flächenmaße (intern alles in mm²) ===== */
+const U={'mm²':1,'cm²':100,'dm²':1e4,'m²':1e6,'a':1e8,'ha':1e10,'km²':1e12};
+const UN=Object.keys(U);
+const ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=ri(0,i);[a[i],a[j]]=[a[j],a[i]]}return a};
+const rnd=x=>Math.round(x*1e6)/1e6;
+const n=x=>{let [i,d]=String(rnd(x)).split('.');if(i.length>4)i=i.replace(/\B(?=(\d{3})+$)/g,' ');return d?i+','+d:i};
+const decimals=x=>(String(rnd(x)).split('.')[1]||'').length;
+const single=(mm,u)=>({text:`${n(mm/U[u])} ${u}`,mm:rnd(mm),u,v:rnd(mm/U[u])});
+const mixed=(a,A,b,B)=>({text:`${n(a)} ${A} ${n(b)} ${B}`,mm:a*U[A]+b*U[B],mix:[a,A,b,B]});
+
+/* Level 1: immer in eine kleinere Einheit, meist die nächstkleinere, manchmal zwei Stufen.
+   [Ausgangseinheit, Zieleinheit, größte Anzahl] */
+const task1=(h=99)=>{
+  if(h===0)return {target:single(1e6,'m²'),right:[single(1e6,'dm²')],maxDec:0};
+  const near=[['m²','dm²',h<5?9:40],['dm²','cm²',h<5?9:60],['cm²','mm²',h<5?9:60],['a','m²',h<5?9:30],['ha','a',h<5?9:30]];if(h>=5)near.push(['km²','ha',9]);
+  const far=[['m²','cm²',9],['dm²','mm²',9],['ha','m²',9]];
+  const [A,B,max]=h>=3&&Math.random()<.25?pick(far):pick(near),mm=ri(1,max)*U[A];
+  return {target:single(mm,A),right:[single(mm,B)],maxDec:0}};
+/* Level 2: immer in eine größere Einheit, meist die nächstgrößere, manchmal zwei Stufen. */
+const task2=(h=99)=>{
+  const near=[['dm²','m²',h<5?9:40],['cm²','dm²',h<5?9:60],['mm²','cm²',h<5?9:60],['m²','a',h<5?9:30],['a','ha',h<5?9:30]];if(h>=5)near.push(['ha','km²',9]);
+  const far=[['cm²','m²',9],['mm²','dm²',9],['m²','ha',9]];
+  const [A,B,max]=h>=3&&Math.random()<.25?pick(far):pick(near),mm=ri(1,max)*U[B];
+  return {target:single(mm,A),right:[single(mm,B)],maxDec:0}};
+/* Level 3: Kommazahlen zwischen Nachbareinheiten, beide Richtungen, eine Nachkommastelle:
+   0,5 m² = 50 dm², 350 mm² = 3,5 cm² */
+const NEAR=[['m²','dm²'],['dm²','cm²'],['cm²','mm²'],['a','m²'],['ha','a']];
+const task3=(h=99)=>{const [A,B]=pick(NEAR);
+  let s;do{s=10*(h<4?pick([ri(1,9),ri(11,49)]):pick([ri(1,9),ri(11,99),ri(11,99),ri(101,250)]))}while(s%100===0);
+  const mm=s*U[B],t=pick([A,B]);
+  return {target:single(mm,t),right:[single(mm,t===A?B:A)],maxDec:1}};
+/* Level 4: Kommazahlen mit Nullen und über zwei Stufen: 0,07 m² = 7 dm², 3,05 m² = 305 dm², 1,5 ha = 15 000 m² */
+const task4=()=>{
+  if(Math.random()<.5){const [A,B]=pick(NEAR);let s;do{s=pick([ri(1,9),ri(1,9)*100+ri(1,9),ri(11,99)])}while(s%10===0);
+    const mm=s*U[B],t=pick([A,B]);return {target:single(mm,t),right:[single(mm,t===A?B:A)],maxDec:2}}
+  const [A,B]=pick([['m²','cm²'],['ha','m²'],['dm²','mm²']]);
+  let s;do{s=pick([ri(1,9)*100,ri(1,9)*1000,ri(1,9)*10000+ri(1,9)*1000,ri(1,9)*10000+ri(1,9)*100])}while(s%10000===0);
+  const mm=s*U[B],t=pick([A,B]);
+  return {target:single(mm,t),right:[single(mm,t===A?B:A)],maxDec:4}};
+/* Level 5: gemischte Einheiten: 3 m² 25 dm² = 325 dm², 2 ha 5 a = 205 a, 4 ha 500 m² = 40 500 m² */
+const task5=()=>{
+  if(Math.random()<.2){const [A,B,C]=pick([['m²','dm²','cm²'],['ha','a','m²']]),a=ri(1,4),b=ri(1,99),c=ri(1,99),mm=a*U[A]+b*U[B]+c*U[C];
+    return {target:{text:`${a} ${A} ${b} ${B} ${c} ${C}`,mm},right:[single(mm,C)],maxDec:4}}
+  const [A,B,max]=pick([['m²','dm²',9],['dm²','cm²',9],['cm²','mm²',20],['a','m²',9],['ha','a',9],['km²','ha',5],['ha','m²',4]]),f=U[A]/U[B];
+  const b=f===100?pick([ri(1,9),ri(10,99)]):pick([ri(1,9)*100,ri(1,9)*1000,ri(1,99)*100]);
+  const m=mixed(ri(1,max),A,b,B),whole=single(m.mm,B),dec=single(m.mm,A),r=Math.random();
+  const [target,right]=r<.5?[m,[whole,dec]]:r<.8?[whole,[m]]:[dec,[m]];
+  return {target,right,maxDec:4}};
+/* keine unsinnig großen Zahlen; km² nur zusammen mit ha */
+const MAX=100000;
+const sane=f=>!!f.mix||(f.v>=0.01&&f.v<=MAX);
+const usesKm=t=>/ km²/.test(t.text);
+const fits=(T,f)=>sane(f)&&(!usesKm(T)||f.u==='ha'||!!f.mix)&&(f.u!=='km²'||T.u==='ha'||!!T.mix);
+const tidy=gen=>h=>{for(let i=0;i<200;i++){const t=gen(h);if(t.target.u&&!sane(t.target))continue;
+  const right=t.right.filter(f=>fits(t.target,f));if(right.length)return {...t,right:right.slice(0,3)}}
+  return {target:single(1e4,'dm²'),right:[single(1e4,'cm²')],maxDec:0}};
+/* falsche Meteoriten: typische Umrechnungsfehler, vor allem mal/durch 10 statt 100 */
+const wrongFor=task=>{for(let i=0;i<60;i++){
+  const base=pick(task.right);let w;
+  if(base.mix){const [a,A,b,B]=base.mix,f=U[A]/U[B];const nb=pick([b*10,b/10,b*100,b+1]);
+    if(!Number.isInteger(nb)||nb<1||nb>=f||nb===b)continue;w=mixed(a,A,nb,B)}
+  else{const s=String(base.v),opts=[base.v*10,base.v/10,base.v*10,base.v/10,base.v*100,base.v/100,base.v+1];
+    if(s.length>1){opts.push(+(s.slice(0,1)+'0'+s.slice(1)));if(s.includes('0'))opts.push(+s.replace('0',''))}
+    if(task.target.v!==undefined)opts.push(task.target.v);
+    const v=rnd(pick(opts));if(!(v>=0.001&&v<=9999999)||decimals(v)>task.maxDec)continue;w=single(v*U[base.u],base.u)}
+  if(sane(w)&&(w.u!=='km²'||task.right.some(f=>f.u==='km²'))&&Math.abs(w.mm-task.target.mm)>1e-4&&w.text!==task.target.text)return w}
+  /* Ersatz: dieselbe Schreibweise wie der richtige Meteorit, nur um 1 daneben */
+  const r=task.right[0];if(r.mix){const [a,A,b,B]=r.mix;return mixed(a,A,b>1?b-1:b+1,B)}
+  const v=r.v;return single((v>1?v-1:v+1)*U[r.u],r.u)};
+
+const LEVELS=[
+  {name:'Mondbahn',desc:'In die kleinere Einheit: 3 m² = 300 dm²',gen:tidy(task1),fall:10},
+  {name:'Asteroidengürtel',desc:'In die größere Einheit: 400 mm² = 4 cm²',gen:tidy(task2),fall:10.5},
+  {name:'Ringplanet',desc:'Kommazahlen: 0,5 m² = 50 dm², 350 mm² = 3,5 cm²',gen:tidy(task3),fall:11.5},
+  {name:'Nebelfeld',desc:'Kommazahlen mit Nullen: 0,07 m² = 7 dm², 1,5 ha = 15 000 m²',gen:tidy(task4),fall:12},
+  {name:'Sternensturm',desc:'Gemischte Einheiten: 3 m² 25 dm² = 325 dm²',gen:tidy(task5),fall:12},
+  {name:'Unendliches All',desc:'Alles gemischt, immer schneller, kein Ende',gen:tidy(()=>pick([task1,task2,task3,task4,task4,task5,task5])()),fall:10,endless:true}];
+const GOAL=12;
+
+/* ===== Speicher & Ton ===== */
+const KEY='raumflug-flaechen-v1';
+const save={medal:[0,0,0,0,0],pts:[0,0,0,0,0],best:0,sound:true,free:false,tempo:1};
+try{Object.assign(save,JSON.parse(localStorage.getItem(KEY))||{})}catch(e){}
+/* Gesamtpunkte: bestes Ergebnis jedes geschafften Levels plus Rekord im Endlos-Level */
+const total=()=>save.pts.reduce((a,b)=>a+b,0)+save.best;
+const store=()=>{try{localStorage.setItem(KEY,JSON.stringify(save))}catch(e){}};
+let ac;const beep=(fs,type='sine')=>{if(!save.sound)return;try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume();fs.forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+i*.08;o.type=type;o.frequency.value=f;g.gain.setValueAtTime(.12,t);g.gain.exponentialRampToValueAtTime(.001,t+.18);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.2)})}catch(e){}};
+
+/* ===== Spielfeld ===== */
+const $=s=>document.querySelector(s),cv=$('#c'),x=cv.getContext('2d'),ui=$('#ui');
+let W=0,H=0,stars=[],G=null,state='menu',keys={},last=0;
+const resize=()=>{const d=Math.min(2,window.devicePixelRatio||1),old=W;W=innerWidth;H=innerHeight;cv.width=W*d;cv.height=H*d;x.setTransform(d,0,0,d,0,0);
+  stars=Array.from({length:Math.round(W*H/6000)},()=>({x:Math.random()*W,y:Math.random()*H,z:Math.random()}));
+  if(G&&old){G.ship*=W/old;G.aim*=W/old}};
+addEventListener('resize',resize);
+const lanes=()=>W<620?3:4;
+const radius=()=>Math.max(46,Math.min(80,W/lanes()*.49,H*.11));
+const shipY=()=>H-Math.max(96,H*.14);
+const laneX=l=>(Math.min(l,lanes()-1)+.5)*W/lanes();
+
+/* Jede Welle gehört zu einer Fläche: ein passender Meteorit und zwei falsche.
+   Das Schiff zeigt immer die Fläche der nächsten Welle, nichts verschwindet plötzlich. */
+const newItem=()=>{let t,k=0;do{t=LEVELS[G.l].gen(G.count)}while(t.target.text===G.prev&&k++<20);G.prev=t.target.text;G.count++;return {task:t,misses:0,f:pick(t.right)}};
+const spawn=y=>{const item=G.retry.shift()||newItem(),list=[item.f];
+  for(let k=0;list.length<3&&k<80;k++){const w=wrongFor(item.task);if(!list.some(f=>f.text===w.text))list.push(w)}
+  const free=shuf([...Array(lanes()).keys()]);
+  G.waves.push({...item,y,done:false,rocks:list.map((f,i)=>({lane:free[i],f,good:i===0,gone:false,hue:pick(['rock','rock','ice','lava']),rot:Math.random()*6,spin:(Math.random()-.5)*.5,shape:Array.from({length:12},()=>.88+Math.random()*.17)}))})};
+const active=()=>G.waves.find(w=>!w.done);
+const start=l=>{G={l,shield:3,score:0,hits:0,combo:0,count:0,prev:'',ship:0,aim:0,tilt:0,waves:[],retry:[],parts:[],rings:[],floats:[],banner:null,flash:0,pulse:1,ending:0,won:false,mist:[],target:null};
+  resize();G.ship=G.aim=W/2;spawn(H*.08);G.target=active().task.target;state='play';ui.hidden=true;$('#hud').hidden=false;hud();beep([330,440,660])};
+const hud=()=>{const L=LEVELS[G.l];$('#lv').textContent=L.endless?`∞ ${G.hits} Treffer`:`Level ${G.l+1} · ${G.hits}/${GOAL}`;$('#shield').textContent='◆'.repeat(G.shield)+'◇'.repeat(3-G.shield);$('#score').textContent=n(G.score)+' P'};
+const speedUp=()=>LEVELS[G.l].endless?1+Math.min(.8,G.hits*.018):1+Math.min(G.hits,GOAL)*.01;
+const burst=(px,py,col,num=26)=>{for(let i=0;i<num;i++){const a=Math.random()*6.3,s=60+Math.random()*280;G.parts.push({x:px,y:py,vx:Math.cos(a)*s,vy:Math.sin(a)*s,t:.7,s:3+Math.random()*5,col})}};
+/* richtige Umrechnung in der Einheit des angeflogenen Meteoriten */
+const truthFor=(T,f)=>{if(f.u)return `${n(T.mm/U[f.u])} ${f.u}`;const [,A,,B]=f.mix,fa=U[A]/U[B],tot=rnd(T.mm/U[B]);return Number.isInteger(tot)?`${n(Math.floor(tot/fa))} ${A} ${n(tot%fa)} ${B}`:`${n(tot)} ${B}`};
+const resolve=(wave,rock)=>{wave.done=true;const px=laneX(rock.lane),T=wave.task.target;rock.gone=true;
+  if(rock.good){G.hits++;G.combo++;const p=wave.misses?Math.max(20,100-wave.misses*30):100+Math.min(G.combo-1,10)*20;G.score+=p;
+    burst(px,wave.y,'#7dffa8');G.rings.push({x:px,y:wave.y,t:0});G.floats.push({x:px,y:wave.y-20,t:1.1,text:`+${p}`,col:'#7dffa8'});
+    beep([620+Math.min(G.combo,8)*45,930+Math.min(G.combo,8)*60]);G.banner={t:1.8,text:`${T.text} = ${rock.f.text}`,col:'#7dffa8'};
+    const L=LEVELS[G.l];
+    if(L.endless&&G.hits%12===0&&G.shield<3){G.shield++;G.floats.push({x:W/2,y:H*.4,t:1.8,text:'Ein Leben zurück ◆',col:'#7ee8ff'})}
+    if(!L.endless&&G.hits>=GOAL){G.ending=1.1;G.won=true}}
+  else{G.shield--;G.combo=0;G.flash=.45;burst(px,wave.y,'#ff6b6b',40);beep([200,140],'sawtooth');
+    const truth=truthFor(T,rock.f);G.mist.push(`${T.text} = ${truth}, nicht ${rock.f.text}`);
+    G.banner={t:3.8,text:`${T.text} = ${truth}`,sub:`nicht ${rock.f.text} · noch ${G.shield} Leben`,col:'#ff8a8a'};
+    if(!G.shield){G.ending=2.2;G.won=false}}
+  hud()};
+const miss=wave=>{wave.done=true;G.combo=0;const f=wave.rocks.find(r=>r.good).f;G.retry.push({task:wave.task,misses:wave.misses+1,f});
+  G.banner={t:1.8,text:`Verpasst: ${wave.task.target.text} = ${f.text}`,sub:'kommt wieder',col:'#ffd166'};beep([300])};
+const overlay=html=>{ui.className='screen dim';ui.innerHTML=`<div class="box">${html}</div>`;ui.hidden=false;const b=ui.querySelector('.go');if(b)setTimeout(()=>{if(b.isConnected)b.focus()},600)};
+const resume=()=>{state='play';ui.hidden=true;keys={}};
+const finish=won=>{state='end';const l=G.l,L=LEVELS[l],before=total();let head,body;
+  if(L.endless){const rec=G.score>save.best;if(rec)save.best=G.score;head=rec?'Neuer Rekord!':'Raumschiff zerstört';body=`<p><b>${n(G.score)}</b> Punkte · ${G.hits} richtige Meteoriten<br>Rekord: ${n(save.best)}</p>`}
+  else if(won){save.medal[l]=Math.max(save.medal[l],G.shield);save.pts[l]=Math.max(save.pts[l]||0,G.score);head=`${L.name} geschafft!`;body=`<p><b>${['','Bronze','Silber','Gold'][G.shield]}</b> · ${n(G.score)} Punkte</p>`;beep([523,659,784,1047])}
+  else{head='3 Fehler – Level wiederholen';body=`<p>Du hattest ${G.hits} von ${GOAL} richtigen Meteoriten.</p>`}
+  const gain=total()-before;body+=`<p>Gesamtpunkte: <b>${n(total())}</b>${gain>0?` <span class="good">(+${n(gain)})</span>`:''}</p>`;
+  body+='<p class="eq" style="font-size:17px;border-color:#f4c531">Mach jetzt einen <b>Screenshot</b>, wenn du deine Punkte speichern willst.<br><small>iPad: obere Taste und Lauter-Taste gleichzeitig drücken</small></p>';
+  store();overlay(`<h2>${head}</h2>${body}${G.mist.length?`<p>Das waren deine Fehler:</p><ul>${G.mist.slice(-6).map(m=>`<li>${m}</li>`).join('')}</ul>`:'<p class="good">Ohne einen Fehler!</p>'}
+  ${won&&l<5?'<button class="go" id="nextlv">Nächstes Level</button>':`<button class="go" id="again">${won||L.endless?'Nochmal fliegen':'Level wiederholen'}</button>`}<div class="row">${won&&l<5?'<button class="btn" id="again">Nochmal</button>':''}<button class="btn" id="menu">Übersicht</button></div>`)};
+const menu=()=>{state='menu';G=null;$('#hud').hidden=true;ui.className='screen';ui.hidden=false;
+  const open=i=>i===0||save.free||save.medal[i-1]>0;
+  ui.innerHTML=`<div class="box"><a class="back" href="https://serafin-f.github.io/mathematik/1-klasse/">← Mathematik, 1. Klasse</a><h1>Raumflug</h1><p class="sub">Flächenmaße umrechnen</p><p class="eq" style="display:inline-block">Gesamtpunkte: ${n(total())}</p><p class="sub">Es zählt das beste Ergebnis jedes geschafften Levels und dein Rekord im unendlichen All.</p>
+  <p>Auf deinem Raumschiff steht eine Fläche. Flieg durch den Meteoriten, der <b class="good">gleich groß</b> ist. Sofort danach zeigt dein Schiff die nächste Fläche. Verpasste kommen wieder, bringen aber weniger Punkte. <b>Du hast 3 Leben (◆◆◆ oben in der Mitte).</b> Jeder falsche Meteorit kostet ein Leben. Sind alle 3 weg, musst du das Level wiederholen.<br>Steuern: mit dem Finger oder der Maus ziehen, oder mit den Pfeiltasten.</p>
+  <div class="list">${LEVELS.map((L,i)=>`<button class="lvl" data-l="${i}" ${open(i)?'':'disabled'}><span class="no">${L.endless?'∞':i+1}</span><span><b>${L.name}</b><small>${L.desc}${!L.endless&&save.pts[i]?` · bestes Ergebnis ${n(save.pts[i])} P`:''}</small></span>${L.endless?`<em>Rekord ${n(save.best)}</em>`:`<em class="m${save.medal[i]}">${['offen','Bronze','Silber','Gold'][save.medal[i]]}</em>`}</button>`).join('')}</div>
+  <div class="row"><button class="btn" id="snd">${save.sound?'Ton an':'Ton aus'}</button></div>
+  <label><input type="checkbox" id="free" ${save.free?'checked':''}> Alle Level freischalten (Lehrkraft)</label><div class="row"><button class="btn" id="reset">Fortschritt löschen</button></div></div>`};
+/* nach der Levelwahl: Tempo wählen */
+const tempo=l=>{state='menu';G=null;$('#hud').hidden=true;const L=LEVELS[l];
+  overlay(`<h2>${L.endless?'Unendliches All':`Level ${l+1}: ${L.name}`}</h2><p>${L.desc}</p><p>Wie schnell willst du fliegen?</p>
+  <div class="list" style="width:100%;max-width:420px">${[[.7,'Gemütlich','zum Üben, viel Zeit zum Nachdenken'],[1,'Normal','für alle, die sicher umrechnen'],[1.35,'Schnell','für Profis']].map(([v,t,d])=>
+    `<button class="lvl" style="grid-template-columns:minmax(0,1fr)${Math.abs(save.tempo-v)<.1?';border:2px solid #7ee8ff':''}" data-t="${v}" data-lv="${l}"><span><b>${t}</b><small>${d}</small></span></button>`).join('')}</div>
+  <button class="btn" id="menu">Zurück</button>`)};
+const pause=()=>{if(state!=='play')return;state='pause';overlay('<h2>Pause</h2><button class="go" id="resume">Weiterfliegen</button><button class="btn" id="menu">Übersicht</button>')};
+
+ui.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;
+  if(b.dataset.l)return tempo(+b.dataset.l);
+  if(b.dataset.t){save.tempo=+b.dataset.t;store();return start(+b.dataset.lv)}
+  if(b.id==='snd'){save.sound=!save.sound;store();return menu()}
+  if(b.id==='resume')return resume();
+  if(b.id==='again')return start(G.l);
+  if(b.id==='nextlv')return tempo(G.l+1);
+  if(b.id==='menu')return menu();
+  if(b.id==='reset'){if(b.dataset.sure){save.medal=[0,0,0,0,0];save.pts=[0,0,0,0,0];save.best=0;store();return menu()}b.dataset.sure=1;b.textContent='Wirklich löschen? Nochmal tippen'}});
+ui.addEventListener('change',e=>{if(e.target.id==='free'){save.free=e.target.checked;store();menu()}});
+$('#pause').onclick=pause;
+document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
+const point=e=>{if(G&&state==='play'&&(e.pointerType==='mouse'||e.buttons||e.type==='pointerdown'))G.aim=e.clientX};
+cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);point(e)});
+cv.addEventListener('pointermove',point);
+addEventListener('keydown',e=>{if(e.key==='Escape'||e.key==='p')return state==='pause'?resume():pause();keys[e.key]=true;if(state==='play'&&e.key.startsWith('Arrow'))e.preventDefault()});
+addEventListener('keyup',e=>{keys[e.key]=false});
+
+/* ===== Ablauf ===== */
+const update=dt=>{
+  const dir=(keys.ArrowRight||keys.d?1:0)-(keys.ArrowLeft||keys.a?1:0);
+  if(dir)G.aim=G.ship+dir*110;
+  G.aim=Math.max(36,Math.min(W-36,G.aim));
+  const move=(G.aim-G.ship)*Math.min(1,dt*13);G.ship+=move;
+  G.tilt+=(Math.max(-.35,Math.min(.35,move/Math.max(dt,.001)/1600))-G.tilt)*Math.min(1,dt*12);
+  G.flash=Math.max(0,G.flash-dt);G.pulse=Math.max(0,G.pulse-dt*2);if(G.banner&&(G.banner.t-=dt)<=0)G.banner=null;
+  G.parts.forEach(p=>{p.x+=p.vx*dt;p.y+=p.vy*dt;p.t-=dt});G.parts=G.parts.filter(p=>p.t>0);
+  G.rings.forEach(r=>r.t+=dt);G.rings=G.rings.filter(r=>r.t<.5);
+  G.floats.forEach(f=>{f.y-=50*dt;f.t-=dt});G.floats=G.floats.filter(f=>f.t>0);
+  const r=radius(),sy=shipY(),v=(H+r*2)/LEVELS[G.l].fall*save.tempo*speedUp(),gap=Math.max(r*3.2,H*.6);
+  G.waves.forEach(w=>{w.y+=v*dt;w.rocks.forEach(o=>o.rot+=o.spin*dt)});
+  G.waves=G.waves.filter(w=>w.y<H+r*1.3);
+  if(G.ending>0){G.ending-=dt;if(G.ending<=0)finish(G.won);return}
+  if(!G.waves.length||G.waves[G.waves.length-1].y>=gap-r)spawn(-r);
+  const w=active();
+  if(w){
+    /* der passende Meteorit ist leichter zu treffen, falsche verzeihen Streifschüsse; bei beiden zählt der richtige */
+    const touch=w.rocks.filter(o=>Math.hypot(laneX(o.lane)-G.ship,w.y-sy)<r*(o.good?.95:.72)+14);
+    if(touch.length)resolve(w,touch.find(o=>o.good)||touch[0]);else if(w.y>sy+r+16)miss(w)}
+  if(!active()&&!G.ending)spawn(-r);
+  const a=active();if(a&&a.task.target!==G.target){G.target=a.task.target;G.pulse=1}};
+const font=s=>`800 ${s}px "Segoe UI",system-ui,-apple-system,sans-serif`;
+const fit=(text,max,size)=>{x.font=font(size);const w=x.measureText(text).width;if(w>max){size*=max/w;x.font=font(size)}return size};
+const label=(text,px,py,max,size,col='#fff')=>{fit(text,max,size);x.textAlign='center';x.textBaseline='middle';x.lineJoin='round';x.lineWidth=5;x.strokeStyle='#0a0d1c';x.strokeText(text,px,py);x.fillStyle=col;x.fillText(text,px,py)};
+const SKIN={rock:['#a08b7d','#42342f','#c4ad9c'],ice:['#8fb8d6','#243f5c','#b9dcf5'],lava:['#b57a68','#4a1f22','#f0a184']};
+const drawRock=(w,o,r)=>{const px=laneX(o.lane),py=w.y,c=SKIN[o.hue];x.save();x.globalAlpha=w.done?.28:1;x.translate(px,py);x.save();x.rotate(o.rot);
+  const g=x.createRadialGradient(-r*.35,-r*.4,r*.1,0,0,r);g.addColorStop(0,c[0]);g.addColorStop(1,c[1]);
+  x.fillStyle=g;x.beginPath();o.shape.forEach((s,i)=>{const a=i/12*6.283;x[i?'lineTo':'moveTo'](Math.cos(a)*r*s,Math.sin(a)*r*s)});x.closePath();x.fill();x.strokeStyle=c[2];x.lineWidth=1.5;x.stroke();
+  x.fillStyle='#0003';[[.45,.45,.18],[-.5,.4,.12],[.3,-.55,.1]].forEach(([a,b,c])=>{x.beginPath();x.arc(a*r,b*r,c*r,0,7);x.fill()});x.restore();
+  const parts=o.f.mix?o.f.text.match(/^(.+? \S+) (.+)$/).slice(1):[o.f.text];
+  parts.forEach((t,i)=>label(t,0,(i-(parts.length-1)/2)*r*.42,r*1.75,r*.45));x.restore()};
+const drawShip=(px,py,t)=>{x.save();x.translate(px,py);x.rotate(G.tilt);const fl=22+Math.sin(t/45)*6;
+  const fg=x.createLinearGradient(0,26,0,30+fl);fg.addColorStop(0,'#fff3b0');fg.addColorStop(.4,'#ff9f1c');fg.addColorStop(1,'#ff3d1c00');
+  x.fillStyle=fg;x.beginPath();x.moveTo(-11,26);x.quadraticCurveTo(0,40+fl*1.5,11,26);x.fill();
+  x.fillStyle='#4a6cf7';x.beginPath();x.moveTo(-12,0);x.lineTo(-36,28);x.lineTo(-10,22);x.moveTo(12,0);x.lineTo(36,28);x.lineTo(10,22);x.fill();
+  x.fillStyle='#e8edff';x.beginPath();x.moveTo(0,-36);x.bezierCurveTo(20,-16,18,12,12,28);x.lineTo(-12,28);x.bezierCurveTo(-18,12,-20,-16,0,-36);x.fill();
+  x.fillStyle='#7ee8ff';x.beginPath();x.ellipse(0,-8,7,11,0,0,7);x.fill();x.restore();
+  const text=G.target.text,sc=1+G.pulse*.35;x.save();x.font=font(25);const w=Math.min(x.measureText(text).width,W-50)+30,bx=Math.max(w*sc/2+4,Math.min(W-w*sc/2-4,px));
+  x.translate(bx,py+62);x.scale(sc,sc);x.fillStyle=G.pulse>.5?'#fff':'#7ee8ff';x.beginPath();x.rect(-w/2,-20,w,40);x.fill();
+  fit(text,w-20,25);x.fillStyle='#04202b';x.textAlign='center';x.textBaseline='middle';x.fillText(text,0,1);x.restore()};
+const frame=t=>{const dt=Math.min(.05,(t-last)/1000||0);last=t;
+  if(state==='play')update(dt);
+  x.fillStyle='#070b1a';x.fillRect(0,0,W,H);
+  const neb=x.createRadialGradient(W*.8,H*.25,0,W*.8,H*.25,Math.max(W,H)*.6);const SKY=['#2b1f5c','#0f4a5c','#5c3a1f','#4c1f5c','#5c1f33','#1f5c42'],tone=SKY[G?G.l:0];neb.addColorStop(0,tone+'99');neb.addColorStop(1,'#070b1a00');x.fillStyle=neb;x.fillRect(0,0,W,H);
+  const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+  for(const s of stars){if(!still&&state!=='pause')s.y=(s.y+(20+s.z*130)*dt)%H;x.globalAlpha=.25+s.z*.7;x.fillStyle='#fff';x.fillRect(s.x,s.y,1+s.z,1+s.z*(still?1:5))}x.globalAlpha=1;
+  if(G){const r=radius(),py=H*.3+((t/260+G.l*190)%(H*1.4))-H*.2,pr=Math.min(W,H)*.2,pg=x.createRadialGradient(W*.12-pr*.4,py-pr*.4,pr*.1,W*.12,py,pr);pg.addColorStop(0,tone);pg.addColorStop(1,'#070b1a');
+    x.globalAlpha=.8;x.fillStyle=pg;x.beginPath();x.arc(W*.12,py,pr,0,7);x.fill();if(G.l%2){x.strokeStyle='#ffffff2e';x.lineWidth=7;x.beginPath();x.ellipse(W*.12,py,pr*1.6,pr*.34,-.35,0,7);x.stroke()}x.globalAlpha=1;
+    G.waves.forEach(w=>w.rocks.forEach(o=>{if(!o.gone)drawRock(w,o,r)}));
+    G.rings.forEach(g=>{x.strokeStyle=`rgba(125,255,168,${1-g.t*2})`;x.lineWidth=6;x.beginPath();x.arc(g.x,g.y,30+g.t*280,0,7);x.stroke()});
+    G.parts.forEach(p=>{x.globalAlpha=Math.max(0,p.t/.7);x.fillStyle=p.col;x.beginPath();x.arc(p.x,p.y,p.s/2,0,7);x.fill()});x.globalAlpha=1;
+    drawShip(G.ship,shipY(),t);
+    x.fillStyle='#070b1ad0';x.fillRect(0,62,W,G.banner?(G.banner.sub?112:86):46);
+    const next=G.waves.filter(w=>!w.done)[1];
+    label(`Gesucht: ${G.target.text}`,W/2,85,W-24,26,'#7ee8ff');
+    if(G.banner){label(G.banner.text,W/2,125,W-24,22,G.banner.col);if(G.banner.sub)label(G.banner.sub,W/2,153,W-24,18,G.banner.col)}
+    if(next&&H>560)label(`danach: ${next.task.target.text}`,W/2,G.banner?(G.banner.sub?192:166):126,W-24,16,'#a9b4dc');
+    G.floats.forEach(f=>{x.globalAlpha=Math.min(1,f.t*2);label(f.text,f.x,f.y,W-20,28,f.col)});x.globalAlpha=1;
+    if(G.flash>0){x.fillStyle=`rgba(255,60,60,${G.flash*.6})`;x.fillRect(0,0,W,H)}}
+  requestAnimationFrame(frame)};
+resize();menu();requestAnimationFrame(frame);
+</script>
+</body>
+</html>

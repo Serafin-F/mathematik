@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Bruch-Kanone</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{background:#14171e;color:#eef1f6;font:16px/1.45 "Segoe UI",system-ui,-apple-system,sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none}
+canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:block}
+button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:3px solid #f2c14e;outline-offset:2px}
+button:disabled{opacity:.4;cursor:default}
+.screen{position:fixed;inset:0;overflow:auto;padding:max(16px,env(safe-area-inset-top)) 16px 24px;z-index:2}
+.screen[hidden],#hud[hidden]{display:none}
+.box{max-width:680px;margin:0 auto}
+.dim{background:#14171ee8;display:flex}
+.dim .box{margin:auto;text-align:center;display:grid;gap:14px;justify-items:center}
+h1{font-size:clamp(30px,7vw,46px);line-height:1.05}
+h2{font-size:clamp(24px,5vw,34px);line-height:1.15}
+.sub{color:#a6adbd;margin:6px 0 14px}
+.list{display:grid;gap:8px;margin:14px 0}
+.lvl{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:12px;align-items:center;text-align:left;background:#1f2430;border:1px solid #3a4152;border-left:5px solid var(--c,#3a4152);border-radius:8px;padding:11px 14px;min-height:64px}
+.lvl:hover:not(:disabled){border-color:#f2c14e}
+.lvl .no{font-size:26px;font-weight:800;color:#f2c14e;text-align:center}
+.lvl b{display:block;font-size:17px}
+.lvl small{color:#a6adbd;font-size:14px}
+.lvl em{font-style:normal;font-weight:800;font-size:13px;white-space:nowrap;border-radius:6px;padding:3px 9px;border:1px solid #3a4152;color:#a6adbd}
+.lvl em.m3{background:#f4c531;color:#2b2000}.lvl em.m2{background:#d3dbe4;color:#172033}.lvl em.m1{background:#d08a55;color:#2b1405}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.btn{min-height:48px;padding:0 18px;border-radius:8px;border:1px solid #4a5266;background:#1f2430;font-weight:700}
+.go{min-height:56px;padding:0 30px;border-radius:10px;border:0;background:linear-gradient(#f7d77a,#d9a531);color:#2b1e00;font-weight:800;font-size:19px}
+#hud{position:fixed;left:0;right:0;top:0;z-index:1;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:max(8px,env(safe-area-inset-top)) 10px 8px;pointer-events:none;font-weight:800;font-variant-numeric:tabular-nums}
+#hud span{background:#1f2430e0;border-radius:6px;padding:6px 10px;white-space:nowrap}
+#hud button{pointer-events:auto;min-height:44px;min-width:52px}
+#lives{color:#f2c14e;letter-spacing:3px}
+.eq{font-size:clamp(22px,5.5vw,32px);font-weight:800;background:#1f2430;border:2px solid #3a4152;border-radius:10px;padding:12px 18px}
+.good{color:#7ee0a0}.bad{color:#ff9a8a}
+ul{list-style:none;display:grid;gap:6px;font-size:17px;color:#d5dae4;max-height:32vh;overflow:auto;width:100%}
+label{display:flex;gap:8px;align-items:center;min-height:44px;color:#a6adbd;font-size:15px;margin-top:10px}
+label input{width:20px;height:20px}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.05;font-size:.8em;margin:0 1px}
+.fr span:first-child{border-bottom:2px solid currentColor;padding:0 2px}
+.pic{display:inline-flex;gap:2px;vertical-align:middle;height:.95em;margin-right:5px}
+.pic i{width:.62em;border:1.5px solid currentColor;border-radius:2px}
+.pic i.on{background:#f2c14e}
+.back{display:inline-flex;align-items:center;min-height:44px;color:#a6adbd;font-weight:700;text-decoration:none}
+.back:hover{color:#f2c14e}
+</style>
+</head>
+<body>
+<canvas id="c" aria-label="Spielfeld"></canvas>
+<div id="hud" hidden>
+  <span id="lv"></span><span id="lives"></span><span id="score"></span><button class="btn" id="pause" aria-label="Pause">II</button>
+</div>
+<div class="screen" id="ui"></div>
+<script>
+/* ===== Hilfen ===== */
+const ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=ri(0,i);[a[i],a[j]]=[a[j],a[i]]}return a};
+const gcd=(a,b)=>b?gcd(b,a%b):a;
+const n=x=>String(Math.round(x)).replace(/\B(?=(\d{3})+$)/g,' ');
+const same=(a,b)=>Math.abs(a-b)<1e-9;
+/* Schreibweisen: "3/4" Bruch, "1 3/4" gemischte Zahl, "@3/4" Bild (3 Teile von 4 gefärbt; "@7/4" = zwei Balken) */
+const parts=s=>{const m=String(s).replace(/^@/,'').match(/^(?:(\d+) )?(\d+)\/(\d+)$/);return m?{w:+(m[1]||0),a:+m[2],b:+m[3]}:null};
+const val=s=>{const p=parts(s);return p?p.w+p.a/p.b:NaN};
+const okFr=s=>{const p=parts(s);return !!p&&p.a>=1&&p.b>=2&&p.b<=150&&p.a<=200&&(!p.w||p.a<p.b)&&(s[0]!=='@'||(p.b<=12&&p.a/p.b<=3&&Math.ceil(p.a/p.b)*p.b<=12))};
+/* k Einträge mit verschiedenen Werten, der erste bleibt immer dabei */
+const distinctWith=(first,cands,k)=>{const out=[first];for(const c of shuf(cands)){if(out.length>=k)break;if(okFr(c)&&!out.some(o=>same(val(o),val(c))))out.push(c)}return out.length>=k?shuf(out):null};
+/* gleich viel wert; ist ein Bild beteiligt, muss es genau diesen Nenner zeigen (Bild von 3/4 passt nie zu 6/8) */
+/* steht diese Schreibweise schon wörtlich auf einem untersten Balken? */
+const shown=t=>typeof G!=='undefined'&&G&&G.cols?exposed().some(b=>b.label===t):false;
+const eqAmmo=(src,rep)=>({text:`= ${rep}`,test:b=>same(b.v,val(rep))&&(b.label[0]!=='@'&&rep[0]!=='@'||parts(b.label).b===parts(rep).b),why:b=>`${rep} = ${src} · nicht ${b.label}`});
+
+/* ===== Level: Reihen von Balken und die passende Ladung der Kanone =====
+   row(C,h) liefert C Balken, die sich leicht verwechseln lassen; ammo(label,h) macht die Ladung, die genau zu diesem Balken passt. */
+/* 1: Bruchteile darstellen */
+const row1=(C,h)=>{for(;;){const b=ri(2,h<6?6:8),a=ri(1,b-1),pic=()=>'@';
+  const c=[[b-a,b],[a+1,b],[a-1,b],[a,b+1],[a,b-1],[a+2,b],[a,b+2],[a+1,b+1]].map(([p,q])=>pic()+`${p}/${q}`).filter(s=>{const p=parts(s);return okFr(s)&&p.a<p.b&&p.b<=10});
+  const r=distinctWith(pic()+`${a}/${b}`,c,C);if(r)return r}};
+/* Level 1: Balken sind nur Bilder, die Kanone zeigt den Bruch. Es zählt nur das Bild mit genau diesem Nenner und Zähler (3/5 = 3 von 5 Teilen, nicht 6 von 10). */
+const ammo1=s=>{const P=parts(s),rep=`${P.a}/${P.b}`;return {text:`= ${rep}`,test:b=>{const q=parts(b.label);return b.label[0]==='@'?!!q&&!q.w&&q.a===P.a&&q.b===P.b:same(b.v,P.a/P.b)},why:b=>`${rep} = ${s} · nicht ${b.label}`}};
+/* 2: unechte Brüche und gemischte Zahlen */
+const form2=(w,a,b)=>{const r=Math.random();if((w+1)*b<=12&&r<.2)return `@${w*b+a}/${b}`;return r<.6?`${w} ${a}/${b}`:`${w*b+a}/${b}`};
+const row2=(C,h)=>{for(;;){const b=ri(2,h<6?5:8),w=ri(1,h<6?2:4),a=ri(1,b-1);
+  const c=[[w+1,a,b],[w,b-a,b],[w-1,a,b],[a,w,b],[w,a,b+1],[w+1,b-a,b],[w,a+1,b],[w,a-1,b]].filter(([W,A,B])=>W>=1&&A>=1&&A<B).map(t=>form2(...t));
+  const r=distinctWith(form2(w,a,b),c,C);if(r)return r}};
+const ammo2=s=>{const {w,a,b}=parts(s),p=w*b+a,mixed=`${Math.floor(p/b)} ${p%b}/${b}`,imp=`${p}/${b}`;
+  let c;if(/ /.test(s))c=okFr(`@${p}/${b}`)&&Math.random()<.25?[`@${p}/${b}`,imp]:[imp];else if(s[0]==='@')c=shuf([mixed,imp]);else c=[mixed];
+  if(okFr(`@${p}/${b}`)&&!c.includes(`@${p}/${b}`))c.push(`@${p}/${b}`); /* Bild nur als Notlösung, wenn beide Schreibweisen schon auf Balken stehen */
+  const rep=c.find(t=>!shown(t))||c[0];return eqAmmo(s,rep)};
+/* 3: gleicher Bruchteil */
+const row3=(C,h)=>{for(;;){const b=ri(2,h<6?6:8),a=ri(1,b-1);if(gcd(a,b)>1)continue;
+  const ms=shuf([1,2,3,4,5,6].filter(m=>b*m<=(h<6?24:48))),m1=ms[0],m2=ms[1]||ms[0],A=a*m1,B=b*m1,pic=s=>s; /* keine Bilder: ein Bild zeigt immer genau seinen eigenen Bruch */
+  const c=[`${A+1}/${B}`,`${A-1}/${B}`,`${A}/${B+m1}`,`${a+m1}/${b+m1}`,`${A}/${b*m2}`,`${a*m2+1}/${b*m2}`,`${a+1}/${b}`,`${a}/${b+1}`].filter(s=>{const p=parts(s);return p&&p.a<p.b&&p.b<=48}).map(pic);
+  const r=distinctWith(pic(`${A}/${B}`),c,C);if(!r)continue;
+  if(Math.random()<.5&&m2!==m1){const i=r.findIndex(q=>!same(val(q),a/b));r[i]=pic(`${a*m2}/${b*m2}`)}return r}};
+const ammo3=s=>{const {a:p,b:q}=parts(s),g=gcd(p,q),a=p/g,b=q/g;
+  const ok=m=>`${a*m}/${b*m}`!==s&&!shown(`${a*m}/${b*m}`);let opts=[1,2,3,4,5,6,7,8].filter(m=>b*m<=60&&ok(m));if(!opts.length)opts=[2,3,4,5,6].filter(ok);const m=pick(opts)||2;
+  return eqAmmo(s,`${a*m}/${b*m}`)};
+/* 4: Kürzen und Erweitern – nur das genaue Ergebnis zählt */
+const row4=(C,h)=>{for(;;){const b=ri(2,h<6?6:9),a=ri(1,b-1);if(gcd(a,b)>1)continue;const m=ri(2,h<6?3:5);
+  const c=[`${a*m}/${b}`,`${a}/${b*m}`,`${a+m}/${b+m}`,`${a*(m+1)}/${b*(m+1)}`,`${a*m}/${b*m+m}`,`${a*m+m}/${b*m}`,`${a}/${b}`,`${a*(m-1)}/${b*(m-1)}`].filter(s=>okFr(s)&&parts(s).a<parts(s).b);
+  const out=[`${a*m}/${b*m}`];for(const s of shuf(c)){if(out.length>=C)break;if(!out.includes(s))out.push(s)}if(out.length>=C)return shuf(out)}};
+const divs=g=>[...Array(g+1).keys()].filter(d=>d>1&&g%d===0);
+const ammo4=s=>{const {a:p,b:q}=parts(s),g=gcd(p,q);let text;
+  if(g>1&&Math.random()<.55){const d=pick(divs(g));text=`${p/d}/${q/d} mit ${d} erweitern`}
+  else{const k=pick([2,3,4].filter(k=>p*k<=150&&q*k<=150))||2;text=`${p*k}/${q*k} durch ${k} kürzen`}
+  return {text,test:b=>b.label===s,why:b=>`${text} ergibt ${s} · nicht ${b.label}`}};
+/* 5: Vergleichen */
+const rowFr=(C,h,maxD)=>{for(;;){const out=[];for(let i=0;i<60&&out.length<C;i++){const b=ri(2,maxD),s=`${ri(1,b-1)}/${b}`;if(!out.some(o=>same(val(o),val(s))))out.push(s)}if(out.length>=C)return out}};
+const row5=(C,h)=>rowFr(C,h,h<6?10:12);
+const BENCH=['1/2','1/3','1/4','3/4','2/3','1/5','2/5','3/5','4/5','1/6','5/6','3/8','5/8','3/10','7/10'];
+const rel=(a,b)=>a>b+1e-9?'>':a<b-1e-9?'<':'=';
+const ammo5=(s,h)=>{const v=val(s),others=(typeof exposed==='function'&&G?exposed():[]).filter(b=>b.label!==s).map(b=>b.v);
+  const opts=(h<4?['1/2','1/3','2/3','1/4','3/4']:BENCH).filter(B=>!same(val(B),v)).map(B=>{const bv=val(B),up=v>bv;return {B,bv,up,score:others.filter(o=>up?o>bv+1e-9:o<bv-1e-9).length*10+Math.abs(v-bv)}}).sort((p,q)=>p.score-q.score);
+  const {B,bv,up}=pick(opts.slice(0,2)),text=`${up?'>':'<'} ${B}`;
+  return {text,test:b=>up?b.v>bv+1e-9:b.v<bv-1e-9,why:b=>`${b.label} ${rel(b.v,bv)} ${B} · gesucht ${text}`}};
+/* 6: Ordnen – kleinster oder größter der untersten Balken */
+const row6=(C,h)=>rowFr(C,h,12);
+const ammo6=()=>{const up=Math.random()<.55,word=up?'kleinster':'größter';
+  const ext=()=>{const vs=exposed().map(b=>b.v);return up?Math.min(...vs):Math.max(...vs)};
+  return {text:word,test:b=>same(b.v,ext()),why:b=>{const s=exposed().map(q=>q.label).sort((x,y)=>val(x)-val(y));if(!up)s.reverse();return `${s.join(up?' < ':' > ')} · nicht ${b.label}`}}};
+
+const LEVELS=[
+  {name:'Bruchteile darstellen',desc:'Kanone = 3/5 → triff genau dieses Bild: @3/5',row:row1,ammo:ammo1,c:'#2f6fb5'},
+  {name:'Unechte Brüche & gemischte Zahlen',desc:'Kanone = 7/4 → triff 1 3/4',row:row2,ammo:ammo2,c:'#2f9a5a'},
+  {name:'Gleicher Bruchteil',desc:'Kanone = 1/3 → triff 3/9',row:row3,ammo:ammo3,c:'#2a9aa0'},
+  {name:'Kürzen & Erweitern',desc:'Kanone: 2/3 mit 4 erweitern → triff 8/12 (nicht 6/9!)',row:row4,ammo:ammo4,c:'#c7842e'},
+  {name:'Vergleichen',desc:'Kanone > 1/2 → triff 5/8',row:row5,ammo:ammo5,c:'#b8453c'},
+  {name:'Ordnen',desc:'Kanone: kleinster → triff den kleinsten der untersten Balken',row:row6,ammo:ammo6,c:'#7a4bb0'},
+  {name:'Endlos',desc:'Alles gemischt, die Balken kommen immer schneller',endless:true,c:'#8d96a8'}];
+const GOAL=15;
+
+/* ===== Speicher & Ton ===== */
+const KEY='bruch-kanone-v1';
+const save={medal:[0,0,0,0,0,0],pts:[0,0,0,0,0,0],best:0,sound:true,free:false,tempo:1};
+try{Object.assign(save,JSON.parse(localStorage.getItem(KEY))||{})}catch(e){}
+const total=()=>save.pts.reduce((a,b)=>a+b,0)+save.best;
+const store=()=>{try{localStorage.setItem(KEY,JSON.stringify(save))}catch(e){}};
+let ac;const beep=(fs,type='sine')=>{if(!save.sound)return;try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume();fs.forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+i*.07;o.type=type;o.frequency.value=f;g.gain.setValueAtTime(.11,t);g.gain.exponentialRampToValueAtTime(.001,t+.16);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.18)})}catch(e){}};
+
+/* ===== Darstellung von Brüchen ===== */
+const $=s=>document.querySelector(s),cv=$('#c'),x=cv.getContext('2d'),ui=$('#ui');
+const font=s=>`800 ${s}px "Segoe UI",system-ui,-apple-system,sans-serif`;
+const toks=s=>String(s).split(' ').map(t=>{const m=t.match(/^(@?)(\d+)\/(\d+)(,?)$/);return m?(m[1]?{pic:[+m[2],+m[3]]}:{fr:[m[2],m[3]],p:m[4]}):{tx:t}});
+const nbars=([k,nn])=>Math.max(1,Math.ceil(k/nn));
+const tokW=(t,sz)=>{if(t.pic)return sz*Math.max(3.6,t.pic[1]*.62)*nbars(t.pic)+(nbars(t.pic)-1)*sz*.3;
+  if(t.fr){x.font=font(sz*.68);return Math.max(x.measureText(t.fr[0]).width,x.measureText(t.fr[1]).width)+sz*.16+(t.p?sz*.3:0)}
+  x.font=font(sz);return x.measureText(t.tx).width};
+const gapFor=(a,b,sz)=>a.tx&&/^\d+$/.test(a.tx)&&b.fr?sz*.1:sz*.28;
+const exprW=(T,sz)=>T.reduce((w,t,i)=>w+(i?gapFor(T[i-1],t,sz):0)+tokW(t,sz),0);
+const txt=(s,px,py,col,o)=>{if(o){x.lineJoin='round';x.lineWidth=o===true?5:o;x.strokeStyle='#0d0f14';x.strokeText(s,px,py)}x.fillStyle=col;x.fillText(s,px,py)};
+/* Bild: k Teile gefärbt, je nn Teile ein Ganzes; mehr als ein Ganzes = mehrere Balken */
+const drawPic=([k,nn],px,cy,w,h,col)=>{const nb=nbars([k,nn]),bg=nb>1?Math.max(6,w*.05):0,bw=(w-bg*(nb-1))/nb,sw=bw/nn,gp=Math.max(2,Math.min(4,sw*.14)),lw=Math.max(1.5,Math.min(2.5,h*.07));
+  for(let j=0;j<nb;j++)for(let i=0;i<nn;i++){const rx=px+j*(bw+bg)+i*sw+gp/2,ry=cy-h/2,rw=sw-gp;
+    if(j*nn+i<k){x.fillStyle=col;x.fillRect(rx,ry,rw,h)}else{x.fillStyle='#0d0f1466';x.fillRect(rx,ry,rw,h);x.lineWidth=lw;x.strokeStyle=col;x.strokeRect(rx+lw/2,ry+lw/2,rw-lw,h-lw)}}};
+const drawExpr=(s,cx,cy,sz,col,maxW,o=false)=>{const T=toks(s);let w=exprW(T,sz);if(w>maxW){sz*=maxW/w;w=maxW}
+  let px=cx-w/2;x.textBaseline='middle';
+  T.forEach((t,i)=>{if(i)px+=gapFor(T[i-1],t,sz);const tw=tokW(t,sz);
+    if(t.pic)drawPic(t.pic,px,cy,tw,sz*1.05,col);
+    else if(t.fr){const fw=tw-(t.p?sz*.3:0),c=px+fw/2;x.font=font(sz*.68);x.textAlign='center';
+      txt(t.fr[0],c,cy-sz*.44,col,o);txt(t.fr[1],c,cy+sz*.5,col,o);
+      const lh=Math.max(2,sz*.08);if(o){x.fillStyle='#0d0f14';x.fillRect(px-1,cy-lh/2-2,fw+2,lh+4)}x.fillStyle=col;x.fillRect(px+sz*.04,cy-lh/2,fw-sz*.08,lh);
+      if(t.p){x.font=font(sz);x.textAlign='left';txt(',',px+fw+sz*.03,cy,col,o)}}
+    else{x.font=font(sz);x.textAlign='left';txt(t.tx,px,cy,col,o)}
+    px+=tw})};
+const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const toHTML=s=>toks(s).map(t=>t.pic?Array.from({length:nbars(t.pic)},(_,j)=>`<span class="pic">${Array.from({length:t.pic[1]},(_,i)=>`<i class="${j*t.pic[1]+i<t.pic[0]?'on':''}"></i>`).join('')}</span>`).join('')
+  :t.fr?`<span class="fr"><span>${t.fr[0]}</span><span>${t.fr[1]}</span></span>${t.p}`:esc(t.tx)).join(' ');
+
+/* ===== Spielfeld ===== */
+let W=0,H=0,G=null,state='menu',keys={},last=0,hoverCol=-1;
+const TOP=122,SIDE=12;
+const resize=()=>{const d=Math.min(2,window.devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=W*d;cv.height=H*d;x.setTransform(d,0,0,d,0,0)};
+addEventListener('resize',resize);
+const cell=()=>(W-2*SIDE)/G.C;
+const colX=c=>SIDE+(c+.5)*cell();
+const CY=()=>H-Math.max(56,H*.065);                     /* Mitte der Kanone */
+const CTOP=()=>CY()-62;                                  /* oberste Spitze des Rohrs */
+const BH=()=>Math.max(38,Math.min(84,(CTOP()-30-TOP-10)/8));
+const MAXLEN=()=>Math.max(4,Math.floor((CTOP()-30-TOP-10)/BH()));
+const barY=i=>TOP+10+i*BH();
+const exposed=()=>G.cols.map(c=>c[c.length-1]).filter(Boolean);
+const HUES=['#2f6fb5','#2f9a5a','#b8453c','#c7842e','#7a4bb0','#2a9aa0','#8a6a3a'];
+
+const kindOf=()=>LEVELS[G.l].endless?ri(0,4):G.l;
+const refill=()=>{const k=kindOf(),L=LEVELS[k];L.row(G.C,G.hits).forEach(label=>G.queue.push({label,kind:k}))};
+const makeBar=q=>({label:q.label,v:val(q.label),kind:q.kind,y:TOP-BH(),glow:0,shake:0,hue:pick(HUES)});
+/* neuer Balken oben in eine eher kurze Spalte; schiebt die Spalte nach unten */
+const spawn=()=>{if(!G.queue.length)refill();const q=G.queue.shift(),lens=G.cols.map(c=>c.length),min=Math.min(...lens);
+  const cands=G.cols.map((c,i)=>i).filter(i=>lens[i]<=min+1),ci=pick(cands),b=makeBar(q);G.cols[ci].unshift(b);
+  if(G.cols[ci].length>MAXLEN()&&!G.ending){G.lives--;G.flash=.4;beep([200,140],'sawtooth');
+    for(let k=0;k<2;k++){const r=G.cols[ci].pop();if(r)burst(colX(ci),r.y+BH()/2,'#ff9a8a')}
+    G.banner={t:2.4,text:'Überlauf! Die Spalte war zu lang.',sub:`noch ${G.lives} Leben`,col:'#ff9a8a'};hud();
+    if(!G.lives){G.ending=1.8;G.won=false}else if(!exposed().includes(G.src))newAmmo()}};
+const newAmmo=()=>{const ex=exposed();if(!ex.length){G.ammo=null;return}
+  let src,a;for(let k=0;k<16;k++){const ws=ex.map(b=>Math.pow(G.cols.find(c=>c.includes(b)).length,1.5)),sum=ws.reduce((p,q)=>p+q,0);let r=Math.random()*sum;src=ex.find((b,i)=>(r-=ws[i])<=0)||ex[0];
+    a=LEVELS[src.kind].ammo(src.label,G.hits);const same=/^= /.test(a.text)&&shown(a.text.slice(2));if(!same&&(a.text!==G.lastAmmo||k>8))break}
+  G.src=src;G.ammo=a;G.lastAmmo=a.text;G.pulse=1;G.serie=0;G.age=0};
+const start=l=>{resize();G={l,C:W>=640?5:4,cols:[],queue:[],lives:3,score:0,hits:0,combo:0,mist:[],parts:[],floats:[],banner:null,flash:0,pulse:1,ending:0,won:false,
+  ammo:null,src:null,lastAmmo:'',cx:0,aimCol:0,pending:false,shot:null,reload:0,spawnT:0};
+  G.cols=Array.from({length:G.C},()=>[]);G.aimCol=Math.floor(G.C/2);G.cx=colX(G.aimCol);
+  for(let r=0;r<4;r++){refill();for(let c=0;c<G.C;c++){const b=makeBar(G.queue.shift());G.cols[c].unshift(b)}}
+  G.cols.forEach(c=>c.forEach((b,i)=>b.y=barY(i)));G.queue=[];newAmmo();
+  state='play';ui.hidden=true;$('#hud').hidden=false;hud();beep([330,440,660])};
+const hud=()=>{const L=LEVELS[G.l];$('#lv').textContent=L.endless?`∞ ${G.hits} Treffer`:`Level ${G.l+1} · ${G.hits}/${GOAL}`;$('#lives').textContent='◆'.repeat(Math.max(0,G.lives))+'◇'.repeat(3-Math.max(0,G.lives));$('#score').textContent=n(G.score)+' P'};
+const burst=(px,py,col,num=22)=>{for(let i=0;i<num;i++){const a=Math.random()*6.3,s=60+Math.random()*240;G.parts.push({x:px,y:py,vx:Math.cos(a)*s,vy:Math.sin(a)*s,t:.6,s:3+Math.random()*5,col})}};
+const interval=()=>(LEVELS[G.l].endless?Math.max(3.2,7.5-G.hits*.06):Math.max(5,9-G.hits*.25))/save.tempo;
+const fire=()=>{if(!G.ammo||G.shot||G.reload>0||G.ending)return;G.shot={c:G.aimCol,x:colX(G.aimCol),y:CTOP()};beep([300,500],'triangle')};
+const resolve=c=>{const col=G.cols[c],b=col[col.length-1],px=colX(c);
+  if(!b){G.floats.push({x:px,y:TOP+30,t:1,text:'leer',col:'#a6adbd'});return}
+  const by=b.y+BH()/2;
+  if(G.ammo.test(b)){col.pop();G.hits++;G.combo++;const fast=Math.max(0,Math.round((6-G.age)*15)),p=100+fast+Math.min(G.combo-1,10)*10;G.score+=p;
+    burst(px,by,b.hue);burst(px,by,'#fff',8);G.floats.push({x:px,y:by,t:1,text:`+${p}`,col:'#7ee0a0'});beep([600+Math.min(G.combo,8)*50,900+Math.min(G.combo,8)*60]);
+    const L=LEVELS[G.l];if(L.endless&&G.hits%15===0&&G.lives<3){G.lives++;G.banner={t:1.8,text:'Ein Leben zurück ◆',col:'#f2c14e'}}
+    if(!L.endless&&G.hits>=GOAL){G.ending=1.4;G.won=true;beep([523,659,784,1047])}
+    else if(G.serie<3&&exposed().some(q=>G.ammo.test(q))){G.serie++;G.age=0;G.floats.push({x:px,y:by+34,t:1.2,text:'Serie! Gleiche Ladung',col:'#f2c14e'})}
+    else newAmmo()}
+  else{G.lives--;G.combo=0;G.flash=.35;b.shake=.4;beep([180,130],'sawtooth');const why=G.ammo.why(b);G.mist.push(why);
+    exposed().forEach(q=>{if(G.ammo.test(q))q.glow=1.6});
+    G.banner={t:3.2,text:why.split(' · ')[0],sub:`${why.split(' · ').slice(1).join(' · ')} · noch ${G.lives} Leben`,col:'#ff9a8a'};
+    if(!G.lives){G.ending=2;G.won=false}else{G.reload=1.6;spawn()}}
+  hud()};
+
+const overlay=html=>{ui.className='screen dim';ui.innerHTML=`<div class="box">${html}</div>`;ui.hidden=false;const b=ui.querySelector('.go');if(b)setTimeout(()=>{if(b.isConnected)b.focus()},600)};
+const resume=()=>{state='play';ui.hidden=true;keys={}};
+const finish=won=>{state='end';const l=G.l,L=LEVELS[l],before=total();let head,body;
+  if(L.endless){const rec=G.score>save.best;if(rec)save.best=G.score;head=rec?'Neuer Rekord!':'Spiel vorbei';body=`<p><b>${n(G.score)}</b> Punkte · ${G.hits} Treffer<br>Rekord: ${n(save.best)}</p>`}
+  else if(won){save.medal[l]=Math.max(save.medal[l],G.lives);save.pts[l]=Math.max(save.pts[l]||0,G.score);head=`${L.name} geschafft!`;body=`<p><b>${['','Bronze','Silber','Gold'][G.lives]}</b> · ${n(G.score)} Punkte</p>`}
+  else{head='Keine Leben mehr – Level wiederholen';body=`<p>Du hattest ${G.hits} von ${GOAL} Treffern.</p>`}
+  const gain=total()-before;body+=`<p>Gesamtpunkte: <b>${n(total())}</b>${gain>0?` <span class="good">(+${n(gain)})</span>`:''}</p>`;
+  body+='<p class="eq" style="font-size:17px;border-color:#f4c531">Mach jetzt einen <b>Screenshot</b>, wenn du deine Punkte speichern willst.<br><small>iPad: obere Taste und Lauter-Taste gleichzeitig drücken</small></p>';
+  body+=G.mist.length?`<p>Das waren deine Fehler:</p><ul>${G.mist.slice(-6).map(m=>`<li>${toHTML(m)}</li>`).join('')}</ul>`:'<p class="good">Ohne einen Fehler!</p>';
+  store();const lastL=LEVELS.length-1;
+  overlay(`<h2>${head}</h2>${body}
+  ${won&&l<lastL?'<button class="go" id="nextlv">Nächstes Level</button>':`<button class="go" id="again">${won||L.endless?'Nochmal spielen':'Level wiederholen'}</button>`}<div class="row">${won&&l<lastL?'<button class="btn" id="again">Nochmal</button>':''}<button class="btn" id="menu">Übersicht</button></div>`)};
+const menu=()=>{state='menu';G=null;$('#hud').hidden=true;ui.className='screen';ui.hidden=false;
+  const open=i=>i===0||save.free||save.medal[i-1]>0;
+  ui.innerHTML=`<div class="box"><a class="back" href="https://serafin-f.github.io/mathematik/1-klasse/">← Mathematik, 1. Klasse</a><h1>Bruch-Kanone</h1><p class="sub">Brüche darstellen, umwandeln, kürzen, erweitern, vergleichen und ordnen</p><p class="eq" style="display:inline-block">Gesamtpunkte: ${n(total())}</p><p class="sub">Es zählt das beste Ergebnis jedes geschafften Levels und dein Rekord im Endlos-Level.</p>
+  <p>Auf deiner Kanone steht, welcher Balken gesucht ist. Du kannst immer nur den <b>untersten Balken einer Spalte</b> treffen. Tippe auf die Spalte, um zu schießen. Am Computer geht es auch mit der Maus oder mit den Pfeiltasten und der Leertaste. Ein Treffer lässt den Balken verschwinden. Von oben kommen laufend neue Balken. Wird eine Spalte zu lang, kostet das ein Leben.
+  <b>Du hast 3 Leben (◆◆◆ oben in der Mitte).</b> Jeder falsche Schuss kostet ein Leben und bringt einen Balken dazu. Für ein Level brauchst du ${GOAL} Treffer.</p>
+  <div class="list">${LEVELS.map((L,i)=>`<button class="lvl" style="--c:${L.c}" data-l="${i}" ${open(i)?'':'disabled'}><span class="no">${L.endless?'∞':i+1}</span><span><b>${L.name}</b><small>${toHTML(L.desc)}${!L.endless&&save.pts[i]?` · bestes Ergebnis ${n(save.pts[i])} P`:''}</small></span>${L.endless?`<em>Rekord ${n(save.best)}</em>`:`<em class="m${save.medal[i]}">${['offen','Bronze','Silber','Gold'][save.medal[i]]}</em>`}</button>`).join('')}</div>
+  <div class="row"><button class="btn" id="snd">${save.sound?'Ton an':'Ton aus'}</button></div>
+  <label><input type="checkbox" id="free" ${save.free?'checked':''}> Alle Level freischalten (Lehrkraft)</label><div class="row"><button class="btn" id="reset">Fortschritt löschen</button></div></div>`};
+const tempo=l=>{state='menu';G=null;$('#hud').hidden=true;const L=LEVELS[l];
+  overlay(`<h2>${L.endless?'Endlos':`Level ${l+1}: ${L.name}`}</h2><p>${toHTML(L.desc)}</p><p>Wie schnell sollen neue Balken kommen?</p>
+  <div class="list" style="width:100%;max-width:420px">${[[.7,'Gemütlich','zum Üben, viel Zeit zum Nachdenken'],[1,'Normal','für alle, die sicher rechnen'],[1.4,'Schnell','für Profis']].map(([v,t,d])=>
+    `<button class="lvl" style="grid-template-columns:minmax(0,1fr)${Math.abs(save.tempo-v)<.05?';border:2px solid #f2c14e':''}" data-t="${v}" data-lv="${l}"><span><b>${t}</b><small>${d}</small></span></button>`).join('')}</div>
+  <button class="btn" id="menu">Zurück</button>`)};
+const pause=()=>{if(state!=='play')return;state='pause';overlay('<h2>Pause</h2><button class="go" id="resume">Weiterspielen</button><button class="btn" id="menu">Übersicht</button>')};
+
+ui.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;
+  if(b.dataset.l)return tempo(+b.dataset.l);
+  if(b.dataset.t){save.tempo=+b.dataset.t;store();return start(+b.dataset.lv)}
+  if(b.id==='snd'){save.sound=!save.sound;store();return menu()}
+  if(b.id==='resume')return resume();
+  if(b.id==='again')return start(G.l);
+  if(b.id==='nextlv')return tempo(G.l+1);
+  if(b.id==='menu')return menu();
+  if(b.id==='reset'){if(b.dataset.sure){save.medal=[0,0,0,0,0,0];save.pts=[0,0,0,0,0,0];save.best=0;store();return menu()}b.dataset.sure=1;b.textContent='Wirklich löschen? Nochmal tippen'}});
+ui.addEventListener('change',e=>{if(e.target.id==='free'){save.free=e.target.checked;store();menu()}});
+$('#pause').onclick=pause;
+document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
+const colAt=px=>G?Math.max(0,Math.min(G.C-1,Math.floor((px-SIDE)/cell()))):-1;
+cv.addEventListener('pointermove',e=>{if(G&&state==='play'&&e.pointerType==='mouse'&&!G.shot){hoverCol=colAt(e.clientX);G.aimCol=hoverCol}});
+cv.addEventListener('pointerdown',e=>{if(!G||state!=='play'||e.clientY<TOP-10)return;G.aimCol=colAt(e.clientX);G.pending=true});
+addEventListener('keydown',e=>{if(e.key==='Escape'||e.key==='p')return state==='pause'?resume():pause();
+  if(state!=='play')return;if(e.key==='ArrowLeft'){G.aimCol=Math.max(0,G.aimCol-1);e.preventDefault()}if(e.key==='ArrowRight'){G.aimCol=Math.min(G.C-1,G.aimCol+1);e.preventDefault()}
+  if(e.key===' '||e.key==='ArrowUp'||e.key==='Enter'){G.pending=true;e.preventDefault()}});
+
+/* ===== Ablauf ===== */
+const update=dt=>{
+  G.flash=Math.max(0,G.flash-dt);G.pulse=Math.max(0,G.pulse-dt*2);if(G.banner&&(G.banner.t-=dt)<=0)G.banner=null;
+  G.parts.forEach(p=>{p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=500*dt;p.t-=dt});G.parts=G.parts.filter(p=>p.t>0);
+  G.floats.forEach(f=>{f.y-=40*dt;f.t-=dt});G.floats=G.floats.filter(f=>f.t>0);
+  G.cols.forEach(c=>c.forEach((b,i)=>{b.y+=(barY(i)-b.y)*Math.min(1,dt*10);b.glow=Math.max(0,b.glow-dt);b.shake=Math.max(0,b.shake-dt)}));
+  if(G.ending>0){G.ending-=dt;if(G.ending<=0)finish(G.won);return}
+  G.cx+=(colX(G.aimCol)-G.cx)*Math.min(1,dt*18);G.age=(G.age||0)+dt;
+  if(G.reload>0){G.reload-=dt;if(G.reload<=0)newAmmo()}
+  if(G.pending&&Math.abs(G.cx-colX(G.aimCol))<6){G.pending=false;fire()}
+  if(G.shot){const s=G.shot,col=G.cols[s.c],b=col[col.length-1],ty=b?b.y+BH():TOP;s.y-=1700*dt;if(s.y<=ty){G.shot=null;resolve(s.c)}}
+  /* neue Balken: im Takt, und schneller nachfüllen, wenn kaum noch etwas da ist */
+  const count=G.cols.reduce((a,c)=>a+c.length,0);G.spawnT+=dt;
+  if(G.spawnT>=(count<G.C*2?1.2:interval())){G.spawnT=0;spawn()}
+  if(!G.ammo&&G.reload<=0&&exposed().length)newAmmo();
+  /* steht genau die Schreibweise der Ladung auf einem untersten Balken (z. B. nach einem Treffer), wäre es nur Zeichen-Vergleichen: einmal neu laden */
+  else if(G.ammo&&!G.shot&&G.reload<=0&&!G.ammo.rechk&&/^= /.test(G.ammo.text)&&shown(G.ammo.text.slice(2))){newAmmo();if(G.ammo&&/^= /.test(G.ammo.text)&&shown(G.ammo.text.slice(2)))G.ammo.rechk=true}};
+
+const rr=(px,py,w,h,r)=>{x.beginPath();x.moveTo(px+r,py);x.arcTo(px+w,py,px+w,py+h,r);x.arcTo(px+w,py+h,px,py+h,r);x.arcTo(px,py+h,px,py,r);x.arcTo(px,py,px+w,py,r);x.closePath()};
+const shade=(hex,k)=>{const v=parseInt(hex.slice(1),16),f=c=>Math.max(0,Math.min(255,Math.round(c*k)));return `rgb(${f(v>>16)},${f(v>>8&255)},${f(v&255)})`};
+const drawBar=(b,c,isLow,t)=>{const cw=cell(),bh=BH(),w=cw-10,X=SIDE+c*cw+5+(b.shake?Math.sin(t/18)*b.shake*14:0),Y=b.y+2,h=bh-4;
+  const g=x.createLinearGradient(0,Y,0,Y+h);g.addColorStop(0,shade(b.hue,1.25));g.addColorStop(.5,b.hue);g.addColorStop(1,shade(b.hue,.7));
+  x.globalAlpha=isLow?1:.78;rr(X,Y,w,h,6);x.fillStyle=g;x.fill();x.fillStyle='#ffffff40';x.fillRect(X+5,Y+3,w-10,3);
+  x.lineWidth=b.glow?4:isLow?2:1;x.strokeStyle=b.glow?`rgba(126,224,160,${Math.min(1,b.glow*1.5)})`:b.shake?'#ff9a8a':isLow?'#ffffffaa':shade(b.hue,.55);rr(X,Y,w,h,6);x.stroke();
+  if(b.label[0]==='@'){const {a,b:q}=parts(b.label),nb=nbars([a,q]),pw=Math.min(w-16,h*.5*Math.max(3,q*.9)*nb+(nb-1)*10);drawPic([a,q],X+(w-pw)/2,Y+h/2,pw,h*.52,'#ffffff')}
+  else drawExpr(b.label,X+w/2,Y+h/2+1,Math.min(h*.5,30),'#ffffff',w-14,3);x.globalAlpha=1};
+const frame=t=>{const dt=Math.min(.05,(t-last)/1000||0);last=t;
+  if(state==='play')update(dt);
+  const bg=x.createLinearGradient(0,0,0,H);bg.addColorStop(0,'#1b1f29');bg.addColorStop(1,'#101319');x.fillStyle=bg;x.fillRect(0,0,W,H);
+  if(G){const cw=cell(),cy=CY(),dl=TOP+10+MAXLEN()*BH();
+    /* Spalten */
+    for(let c=0;c<G.C;c++){x.fillStyle=c===G.aimCol?'#ffffff0d':c%2?'#ffffff05':'#00000010';x.fillRect(SIDE+c*cw+2,TOP,cw-4,dl-TOP)}
+    x.strokeStyle='#ff9a8a66';x.setLineDash([10,8]);x.lineWidth=2;x.beginPath();x.moveTo(SIDE,dl);x.lineTo(W-SIDE,dl);x.stroke();x.setLineDash([]);
+    G.cols.forEach((col,c)=>col.forEach((b,i)=>drawBar(b,c,i===col.length-1,t)));
+    /* Zielhilfe: Linie von der Kanone zum untersten Balken */
+    const tc=G.cols[G.aimCol],tb=tc[tc.length-1],ty=tb?tb.y+BH():TOP;
+    if(!G.shot&&!G.ending){x.strokeStyle='#f2c14e55';x.setLineDash([4,8]);x.lineWidth=3;x.beginPath();x.moveTo(G.cx,CTOP());x.lineTo(G.cx,ty);x.stroke();x.setLineDash([])}
+    if(G.shot){const g=x.createLinearGradient(0,G.shot.y,0,G.shot.y+40);g.addColorStop(0,'#fff6c8');g.addColorStop(1,'#f2c14e00');x.fillStyle=g;x.fillRect(G.shot.x-5,G.shot.y,10,40);x.fillStyle='#fff';x.beginPath();x.arc(G.shot.x,G.shot.y,7,0,7);x.fill()}
+    /* Kanone mit Ladung */
+    /* Bilder in der Ladung brauchen mehr Platz: Feld bis fast zur Bildschirmbreite verbreitern und am Rand halten */
+    const rec=G.reload>0,need=G.ammo&&!rec?exprW(toks(G.ammo.text),26)+24:0,bw=Math.max(Math.min(cw*.96,240),Math.min(need,W-44)),bh=50,bx=Math.max(22+bw/2,Math.min(W-22-bw/2,G.cx));
+    x.fillStyle='#5a6274';rr(G.cx-13,CTOP(),26,40,6);x.fill();x.fillStyle='#8d96a8';x.fillRect(G.cx-13,CTOP(),26,6);
+    const g=x.createLinearGradient(0,cy-bh/2,0,cy+bh/2);g.addColorStop(0,rec?'#6b7284':'#fbe39a');g.addColorStop(.5,rec?'#4a5162':'#e0ad3a');g.addColorStop(1,rec?'#363b48':'#a87914');
+    x.save();x.translate(bx,cy);const sc=1+G.pulse*.1;x.scale(sc,sc);rr(-bw/2,-bh/2,bw,bh,12);x.fillStyle=g;x.fill();x.strokeStyle='#fff3c4';x.lineWidth=1.5;x.stroke();
+    if(G.ammo&&!rec)drawExpr(G.ammo.text,0,1,26,'#2b1e00',bw-24);else{x.font=font(16);x.textAlign='center';x.textBaseline='middle';x.fillStyle='#d5dae4';x.fillText('lädt …',0,1)}x.restore();
+    G.parts.forEach(p=>{x.globalAlpha=Math.max(0,p.t/.6);x.fillStyle=p.col;x.fillRect(p.x-p.s/2,p.y-p.s/2,p.s,p.s)});x.globalAlpha=1;
+    G.floats.forEach(f=>{x.globalAlpha=Math.min(1,f.t*2);const fw=Math.min(W-20,exprW(toks(f.text),24));drawExpr(f.text,Math.max(10+fw/2,Math.min(W-10-fw/2,f.x)),f.y,24,f.col,W-20,true)});x.globalAlpha=1;
+    /* oben: Ladung groß und Takt bis zum nächsten Balken */
+    x.fillStyle='#14171ef0';x.fillRect(0,56,W,TOP-56);
+    if(G.ammo&&G.reload<=0){x.font=font(15);x.textAlign='right';x.textBaseline='middle';txt('Kanone:',W/2-12,92,'#a6adbd');
+      x.save();x.translate(W/2,92);x.scale(1+G.pulse*.25,1+G.pulse*.25);const w=Math.min(exprW(toks(G.ammo.text),30),W/2-24);drawExpr(G.ammo.text,w/2+4,0,30,G.pulse>.5?'#ffffff':'#f2c14e',W/2-24,true);x.restore()}
+    const p=Math.min(1,G.spawnT/interval());x.fillStyle='#ffffff14';x.fillRect(SIDE,TOP-6,W-2*SIDE,4);x.fillStyle=p>.8?'#ff9a8a':'#f2c14e88';x.fillRect(SIDE,TOP-6,(W-2*SIDE)*p,4);
+    if(G.banner){const by=dl+(cy-dl)/2-40;x.fillStyle='#14171ee0';x.fillRect(0,by-26,W,G.banner.sub?74:50);drawExpr(G.banner.text,W/2,by-1,22,G.banner.col,W-24,true);if(G.banner.sub)drawExpr(G.banner.sub,W/2,by+28,17,G.banner.col,W-24,true)}
+    if(G.flash>0){x.fillStyle=`rgba(255,60,60,${G.flash*.5})`;x.fillRect(0,0,W,H)}}
+  requestAnimationFrame(frame)};
+resize();menu();requestAnimationFrame(frame);
+</script>
+</body>
+</html>
