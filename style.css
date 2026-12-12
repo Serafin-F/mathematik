@@ -34,6 +34,8 @@ h2{font-size:23px;line-height:1.2;margin:2px 0 8px}
 .eintrag small{color:var(--leise)}
 .eintrag em{flex:none;font-style:normal;font-weight:700;font-size:14px;border-radius:99px;padding:4px 12px;background:#edf1f7;color:#3d4960}
 .eintrag em.spiel{background:#ffd24d;color:#3a2a00}
+.eintrag em.uebung{background:#cbdfff;color:#113a78}
+.eintrag em.erklaerung{background:#ffd0e2;color:#841a4a}
 .spaeter{color:var(--leise);padding:8px 4px}
 @media(hover:hover){.klasse:hover{transform:translateY(-3px)}.eintrag:hover{background:var(--h)}}
 @media(max-width:560px){section{grid-template-columns:1fr;gap:12px}.zeichen{height:52px;width:84px;font-size:22px}.klasse{min-height:128px}.klasse .nr{font-size:68px}}

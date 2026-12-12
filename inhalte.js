@@ -1,14 +1,14 @@
 /* Alle Inhalte der Seite, nach Klasse und Thema. Die Reihenfolge hier ist die Reihenfolge auf der Seite.
-   art: Spiel, Übung, Erklärung, Arbeitsblatt, Werkzeug
+   art: Lernspiel, Übung, Erklärung, Arbeitsblatt, Werkzeug
    zeichen: kurzes Symbol, das neben dem Thema steht */
 const INHALTE = {
   1: [
     { thema: 'Längenmaße', zeichen: 'cm', eintraege: [
-      { art: 'Spiel', name: 'Raumflug: Längen', text: 'Längenmaße umrechnen', link: 'spiele/raumflug-laengenmasse.html' },
+      { art: 'Lernspiel', name: 'Raumflug: Längen', text: 'Längenmaße umrechnen', link: 'spiele/raumflug-laengenmasse.html' },
       { art: 'Übung', name: 'Längen umrechnen', text: 'Erklärung und Aufgaben mit km, m, dm, cm und mm', link: 'uebungen/uebungen-1-schularbeit.html#t4' } ] },
     { thema: 'Flächenmaße', zeichen: 'm²', eintraege: [
       { art: 'Erklärung', name: 'Flächenmaße Einführung', text: 'Wie viele dm² passen in 1 m²?', link: 'erklaerungen/flaechenmasse-einfuehrung.html' },
-      { art: 'Spiel', name: 'Raumflug: Flächen', text: 'Flächenmaße umrechnen', link: 'spiele/raumflug-flaechenmasse.html' } ] }
+      { art: 'Lernspiel', name: 'Raumflug: Flächen', text: 'Flächenmaße umrechnen', link: 'spiele/raumflug-flaechenmasse.html' } ] }
   ],
   2: [
     { thema: 'Teilbarkeit', zeichen: '3 | 12', eintraege: [
@@ -22,7 +22,7 @@ const INHALTE = {
     { thema: 'Koordinatensystem', zeichen: '(x|y)', eintraege: [
       { art: 'Übung', name: 'Koordinatensystem', text: 'Punkte ablesen, einzeichnen, Quadranten', link: 'uebungen/uebungen-1-schularbeit.html#t6' } ] },
     { thema: 'Brüche', zeichen: '¾', eintraege: [
-      { art: 'Spiel', name: 'Balkensturz', text: 'Einstieg: darstellen, umwandeln, kürzen, erweitern, vergleichen und ordnen', link: 'spiele/brueche.html' },
+      { art: 'Lernspiel', name: 'Balkensturz', text: 'Einstieg: darstellen, umwandeln, kürzen, erweitern, vergleichen und ordnen', link: 'spiele/brueche.html' },
       { art: 'Übung', name: 'Bruchrechnen-Trainer', text: 'Addieren, subtrahieren, dividieren, kürzen und Bruchteile berechnen', link: 'uebungen/bruchrechnen.html' } ] },
     { thema: 'Spiegeln', zeichen: 'A′', eintraege: [
       { art: 'Erklärung', name: 'Punkte spiegeln', text: 'Punkte an einer Achse spiegeln', link: 'erklaerungen/spiegeln.html' } ] },
