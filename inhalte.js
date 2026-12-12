@@ -1,13 +1,31 @@
-/* Alle Inhalte der Seite. Neues Spiel: Datei in "spiele" legen und hier bei Klasse und Thema eintragen.
+/* Alle Inhalte der Seite, nach Klasse und Thema. Die Reihenfolge hier ist die Reihenfolge auf der Seite.
    art: Spiel, Übung, Erklärung, Arbeitsblatt … */
 const INHALTE = {
   1: [
-    { thema: 'Brüche', farbe: '#2f9a5a', eintraege: [
-      { art: 'Spiel', name: 'Bruch-Kanone', text: 'Brüche darstellen, umwandeln, kürzen, erweitern, vergleichen und ordnen', link: 'spiele/bruch-kanone.html' } ] },
     { thema: 'Längenmaße', farbe: '#2f6fb5', eintraege: [
-      { art: 'Spiel', name: 'Raumflug: Längen', text: 'Längenmaße umrechnen', link: 'spiele/raumflug-laengenmasse.html' } ] },
-    { thema: 'Flächenmaße', farbe: '#c7842e', eintraege: [
+      { art: 'Spiel', name: 'Raumflug: Längen', text: 'Längenmaße umrechnen', link: 'spiele/raumflug-laengenmasse.html' },
+      { art: 'Übung', name: 'Längen umrechnen', text: 'Erklärung und Aufgaben mit km, m, dm, cm und mm', link: 'uebungen/uebungen-1-schularbeit.html#t4' } ] },
+    { thema: 'Flächenmaße', farbe: '#a8661a', eintraege: [
       { art: 'Spiel', name: 'Raumflug: Flächen', text: 'Flächenmaße umrechnen', link: 'spiele/raumflug-flaechenmasse.html' } ] }
   ],
-  2: [], 3: [], 4: []
+  2: [
+    { thema: 'Teilbarkeit', farbe: '#7a4bb0', eintraege: [
+      { art: 'Übung', name: 'Teiler, Vielfache & Teilbarkeitsregeln', text: 'Teilermenge, Vielfache, ∣ und ∤, Ziffernsumme', link: 'uebungen/uebungen-1-schularbeit.html#t1' },
+      { art: 'Übung', name: 'Primzahlen', text: 'Primzahlen erkennen und begründen', link: 'uebungen/uebungen-1-schularbeit.html#t2' },
+      { art: 'Erklärung', name: 'ggT mit zwei Seilen', text: 'Zwei Seile in gleich lange Stücke schneiden', link: 'erklaerungen/ggt-seile.html' },
+      { art: 'Erklärung', name: 'kgV mit zwei Bussen', text: 'Wann treffen sich zwei Busse wieder an der Haltestelle?', link: 'erklaerungen/kgv-busse.html' },
+      { art: 'Übung', name: 'Gemeinsame Vielfache', text: 'Textaufgaben: Wann treffen sich Busse, Lichter, Schwimmer?', link: 'uebungen/uebungen-1-schularbeit.html#t3' } ] },
+    { thema: 'Ganze Zahlen', farbe: '#b8453c', eintraege: [
+      { art: 'Übung', name: 'Ganze Zahlen', text: 'Zahlengerade, ordnen, Zahlenmengen, Rechnen mit Vorzeichen', link: 'uebungen/uebungen-1-schularbeit.html#t5' } ] },
+    { thema: 'Koordinatensystem', farbe: '#1f7f85', eintraege: [
+      { art: 'Übung', name: 'Koordinatensystem', text: 'Punkte ablesen, einzeichnen, Quadranten', link: 'uebungen/uebungen-1-schularbeit.html#t6' } ] },
+    { thema: 'Brüche', farbe: '#24804a', eintraege: [
+      { art: 'Spiel', name: 'Bruch-Kanone', text: 'Einstieg: darstellen, umwandeln, kürzen, erweitern, vergleichen und ordnen', link: 'spiele/brueche.html' },
+      { art: 'Übung', name: 'Bruchrechnen-Trainer', text: 'Addieren, subtrahieren, dividieren, kürzen und Bruchteile berechnen', link: 'uebungen/bruchrechnen.html' } ] },
+    { thema: 'Spiegeln', farbe: '#2f6fb5', eintraege: [
+      { art: 'Erklärung', name: 'Punkte spiegeln', text: 'Punkte an einer Achse spiegeln', link: 'erklaerungen/spiegeln.html' } ] },
+    { thema: 'Wiederholen für die Schularbeit', farbe: '#5a6274', eintraege: [
+      { art: 'Übung', name: 'Übungen zur 1. Schularbeit', text: 'Teilbarkeit, Längen, ganze Zahlen und Koordinatensystem, mit Abschluss-Übersicht', link: 'uebungen/uebungen-1-schularbeit.html' } ] }
+  ],
+  3: [], 4: []
 };
