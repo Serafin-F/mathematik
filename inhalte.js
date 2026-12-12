@@ -1,31 +1,32 @@
 /* Alle Inhalte der Seite, nach Klasse und Thema. Die Reihenfolge hier ist die Reihenfolge auf der Seite.
-   art: Spiel, Übung, Erklärung, Arbeitsblatt … */
+   art: Spiel, Übung, Erklärung, Arbeitsblatt, Werkzeug
+   zeichen: kurzes Symbol, das neben dem Thema steht */
 const INHALTE = {
   1: [
-    { thema: 'Längenmaße', farbe: '#2f6fb5', eintraege: [
+    { thema: 'Längenmaße', zeichen: 'cm', eintraege: [
       { art: 'Spiel', name: 'Raumflug: Längen', text: 'Längenmaße umrechnen', link: 'spiele/raumflug-laengenmasse.html' },
       { art: 'Übung', name: 'Längen umrechnen', text: 'Erklärung und Aufgaben mit km, m, dm, cm und mm', link: 'uebungen/uebungen-1-schularbeit.html#t4' } ] },
-    { thema: 'Flächenmaße', farbe: '#a8661a', eintraege: [
+    { thema: 'Flächenmaße', zeichen: 'm²', eintraege: [
       { art: 'Erklärung', name: 'Flächenmaße Einführung', text: 'Wie viele dm² passen in 1 m²?', link: 'erklaerungen/flaechenmasse-einfuehrung.html' },
       { art: 'Spiel', name: 'Raumflug: Flächen', text: 'Flächenmaße umrechnen', link: 'spiele/raumflug-flaechenmasse.html' } ] }
   ],
   2: [
-    { thema: 'Teilbarkeit', farbe: '#7a4bb0', eintraege: [
+    { thema: 'Teilbarkeit', zeichen: '3 | 12', eintraege: [
       { art: 'Übung', name: 'Teiler, Vielfache & Teilbarkeitsregeln', text: 'Teilermenge, Vielfache, ∣ und ∤, Ziffernsumme', link: 'uebungen/uebungen-1-schularbeit.html#t1' },
       { art: 'Übung', name: 'Primzahlen', text: 'Primzahlen erkennen und begründen', link: 'uebungen/uebungen-1-schularbeit.html#t2' },
       { art: 'Erklärung', name: 'ggT mit zwei Seilen', text: 'Zwei Seile in gleich lange Stücke schneiden', link: 'erklaerungen/ggt-seile.html' },
       { art: 'Erklärung', name: 'kgV mit zwei Bussen', text: 'Wann treffen sich zwei Busse wieder an der Haltestelle?', link: 'erklaerungen/kgv-busse.html' },
       { art: 'Übung', name: 'Gemeinsame Vielfache', text: 'Textaufgaben: Wann treffen sich Busse, Lichter, Schwimmer?', link: 'uebungen/uebungen-1-schularbeit.html#t3' } ] },
-    { thema: 'Ganze Zahlen', farbe: '#b8453c', eintraege: [
+    { thema: 'Ganze Zahlen', zeichen: '−5', eintraege: [
       { art: 'Übung', name: 'Ganze Zahlen', text: 'Zahlengerade, ordnen, Zahlenmengen, Rechnen mit Vorzeichen', link: 'uebungen/uebungen-1-schularbeit.html#t5' } ] },
-    { thema: 'Koordinatensystem', farbe: '#1f7f85', eintraege: [
+    { thema: 'Koordinatensystem', zeichen: '(x|y)', eintraege: [
       { art: 'Übung', name: 'Koordinatensystem', text: 'Punkte ablesen, einzeichnen, Quadranten', link: 'uebungen/uebungen-1-schularbeit.html#t6' } ] },
-    { thema: 'Brüche', farbe: '#24804a', eintraege: [
+    { thema: 'Brüche', zeichen: '¾', eintraege: [
       { art: 'Spiel', name: 'Balkensturz', text: 'Einstieg: darstellen, umwandeln, kürzen, erweitern, vergleichen und ordnen', link: 'spiele/brueche.html' },
       { art: 'Übung', name: 'Bruchrechnen-Trainer', text: 'Addieren, subtrahieren, dividieren, kürzen und Bruchteile berechnen', link: 'uebungen/bruchrechnen.html' } ] },
-    { thema: 'Spiegeln', farbe: '#2f6fb5', eintraege: [
+    { thema: 'Spiegeln', zeichen: 'A′', eintraege: [
       { art: 'Erklärung', name: 'Punkte spiegeln', text: 'Punkte an einer Achse spiegeln', link: 'erklaerungen/spiegeln.html' } ] },
-    { thema: 'Wiederholen für die Schularbeit', farbe: '#5a6274', eintraege: [
+    { thema: 'Wiederholen für die Schularbeit', zeichen: '✓', eintraege: [
       { art: 'Übung', name: 'Übungen zur 1. Schularbeit', text: 'Teilbarkeit, Längen, ganze Zahlen und Koordinatensystem, mit Abschluss-Übersicht', link: 'uebungen/uebungen-1-schularbeit.html' } ] }
   ],
   3: [], 4: []
@@ -33,6 +34,6 @@ const INHALTE = {
 
 /* Steht bei jeder Klasse ganz oben. */
 const FUER_ALLE = [
-  { thema: 'Zeichnen und konstruieren', farbe: '#5a6274', eintraege: [
+  { thema: 'Zeichnen und konstruieren', zeichen: '90°', eintraege: [
     { art: 'Werkzeug', name: 'Geo-Tafel', text: 'Digitale Tafel mit Stift, Geodreieck und Zirkel', link: 'https://serafin-f.github.io/konstruktionen/' } ] }
 ];
