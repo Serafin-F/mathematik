@@ -6,6 +6,7 @@ const INHALTE = {
       { art: 'Spiel', name: 'Raumflug: Längen', text: 'Längenmaße umrechnen', link: 'spiele/raumflug-laengenmasse.html' },
       { art: 'Übung', name: 'Längen umrechnen', text: 'Erklärung und Aufgaben mit km, m, dm, cm und mm', link: 'uebungen/uebungen-1-schularbeit.html#t4' } ] },
     { thema: 'Flächenmaße', farbe: '#a8661a', eintraege: [
+      { art: 'Erklärung', name: 'Flächenmaße Einführung', text: 'Wie viele dm² passen in 1 m²?', link: 'erklaerungen/flaechenmasse-einfuehrung.html' },
       { art: 'Spiel', name: 'Raumflug: Flächen', text: 'Flächenmaße umrechnen', link: 'spiele/raumflug-flaechenmasse.html' } ] }
   ],
   2: [
