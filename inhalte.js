@@ -30,15 +30,11 @@ const INHALTE = {
     { thema: 'Spiegeln', zeichen: 'A′', eintraege: [
       { art: 'Erklärung', name: 'Punkte spiegeln', text: 'Punkte an einer Achse spiegeln', link: 'erklaerungen/spiegeln.html' } ] },
     { thema: 'Gleichungen', zeichen: 'x = 5', eintraege: [
-      { art: 'Lernspiel', name: 'Gleichgewicht', text: 'Gleichungen mit der Waage lösen: Level 3 und 4', link: 'spiele/gleichgewicht.html' } ] },
+      { art: 'Lernspiel', name: 'Gleichgewicht', text: 'Gleichungen mit der Waage lösen: ab Level 3, für Schnelle bis Endlos', link: 'spiele/gleichgewicht.html' } ] },
     { thema: 'Wiederholen für die Schularbeit', zeichen: '✓', eintraege: [
       { art: 'Übung', name: 'Übungen zur 1. Schularbeit', text: 'Teilbarkeit, Längen, ganze Zahlen und Koordinatensystem, mit Abschluss-Übersicht', link: 'uebungen/uebungen-1-schularbeit.html' } ] }
   ],
-  3: [
-    { thema: 'Gleichungen', zeichen: 'x = 5', eintraege: [
-      { art: 'Lernspiel', name: 'Gleichgewicht', text: 'Gleichungen mit der Waage lösen: Level 5, 6 und Endlos', link: 'spiele/gleichgewicht.html' } ] }
-  ],
-  4: []
+  3: [], 4: []
 };
 
 /* Steht bei jeder Klasse ganz oben. */
