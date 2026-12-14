@@ -8,7 +8,9 @@ const INHALTE = {
       { art: 'Übung', name: 'Längen umrechnen', text: 'Erklärung und Aufgaben mit km, m, dm, cm und mm', link: 'uebungen/uebungen-1-schularbeit.html#t4' } ] },
     { thema: 'Flächenmaße', zeichen: 'm²', eintraege: [
       { art: 'Erklärung', name: 'Flächenmaße Einführung', text: 'Wie viele dm² passen in 1 m²?', link: 'erklaerungen/flaechenmasse-einfuehrung.html' },
-      { art: 'Lernspiel', name: 'Raumflug: Flächen', text: 'Flächenmaße umrechnen', link: 'spiele/raumflug-flaechenmasse.html' } ] }
+      { art: 'Lernspiel', name: 'Raumflug: Flächen', text: 'Flächenmaße umrechnen', link: 'spiele/raumflug-flaechenmasse.html' } ] },
+    { thema: 'Gleichungen', zeichen: 'x = 5', eintraege: [
+      { art: 'Lernspiel', name: 'Gleichgewicht', text: 'Gleichungen mit der Waage lösen: Level 1 und 2', link: 'spiele/gleichgewicht.html' } ] }
   ],
   2: [
     { thema: 'Teilbarkeit', zeichen: '3 | 12', eintraege: [
@@ -27,10 +29,16 @@ const INHALTE = {
       { art: 'Übung', name: 'Bruchrechnen-Trainer', text: 'Addieren, subtrahieren, dividieren, kürzen und Bruchteile berechnen', link: 'uebungen/bruchrechnen.html' } ] },
     { thema: 'Spiegeln', zeichen: 'A′', eintraege: [
       { art: 'Erklärung', name: 'Punkte spiegeln', text: 'Punkte an einer Achse spiegeln', link: 'erklaerungen/spiegeln.html' } ] },
+    { thema: 'Gleichungen', zeichen: 'x = 5', eintraege: [
+      { art: 'Lernspiel', name: 'Gleichgewicht', text: 'Gleichungen mit der Waage lösen: Level 3 und 4', link: 'spiele/gleichgewicht.html' } ] },
     { thema: 'Wiederholen für die Schularbeit', zeichen: '✓', eintraege: [
       { art: 'Übung', name: 'Übungen zur 1. Schularbeit', text: 'Teilbarkeit, Längen, ganze Zahlen und Koordinatensystem, mit Abschluss-Übersicht', link: 'uebungen/uebungen-1-schularbeit.html' } ] }
   ],
-  3: [], 4: []
+  3: [
+    { thema: 'Gleichungen', zeichen: 'x = 5', eintraege: [
+      { art: 'Lernspiel', name: 'Gleichgewicht', text: 'Gleichungen mit der Waage lösen: Level 5, 6 und Endlos', link: 'spiele/gleichgewicht.html' } ] }
+  ],
+  4: []
 };
 
 /* Steht bei jeder Klasse ganz oben. */
