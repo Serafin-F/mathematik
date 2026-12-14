@@ -13,9 +13,9 @@ body{color:#1c2638;font:16px/1.45 "Segoe UI",system-ui,-apple-system,sans-serif;
 [hidden]{display:none!important}
 button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
 button:focus-visible,a:focus-visible{outline:3px solid #1c2638;outline-offset:2px}
-button:disabled{opacity:.45;cursor:default}
+button:disabled{opacity:.4;cursor:default}
 h1{font-size:clamp(30px,7vw,46px);line-height:1.05}
-h2{font-size:clamp(22px,4vw,30px);line-height:1.15}
+h2{font-size:clamp(22px,4vw,28px);line-height:1.15}
 .sub{color:#56627a;margin:6px 0 14px}
 .btn{min-height:48px;padding:0 16px;border-radius:8px;border:1px solid #aebdd3;background:#fff;font-weight:700}
 .go{min-height:56px;padding:0 30px;border-radius:10px;border:0;background:#f2c44d;color:#2b1e00;font-weight:800;font-size:19px}
@@ -37,251 +37,371 @@ h2{font-size:clamp(22px,4vw,30px);line-height:1.15}
 label{display:flex;gap:8px;align-items:center;min-height:44px;color:#56627a;margin-top:8px}
 label input{width:20px;height:20px}
 
-/* Spiel */
-#game{position:fixed;inset:0;display:grid;grid-template-columns:minmax(0,1fr) 300px;grid-template-rows:auto minmax(0,1fr) auto auto auto;gap:0 14px;padding:max(8px,env(safe-area-inset-top)) 14px max(10px,env(safe-area-inset-bottom))}
+/* Spiel: links die Waage, rechts das Heft */
+#game{position:fixed;inset:0;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto auto;gap:0 14px;padding:max(8px,env(safe-area-inset-top)) 14px max(10px,env(safe-area-inset-bottom))}
 #hud{grid-column:1/-1;grid-row:1;display:flex;align-items:center;gap:10px;font-weight:800;font-variant-numeric:tabular-nums}
 #hud .btn{min-height:44px}
-#lv{margin-right:auto}
-#zuege{background:#fff;border:2px solid #2460b5;color:#1b4b90;border-radius:8px;padding:6px 14px;white-space:nowrap}
-#zuege.knapp{border-color:#b3261e;color:#b3261e}
+#lv{margin-right:auto;line-height:1.2}
+#leben{color:#b3261e;letter-spacing:3px;font-size:22px;white-space:nowrap}
+#pkt{white-space:nowrap}
 #stage{grid-column:1;grid-row:2;position:relative;min-height:0;min-width:0}
 canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
-.pan{position:absolute;top:4px;bottom:4px;width:48%;background:none;border:2px dashed transparent;border-radius:14px;display:flex;justify-content:center;align-items:flex-start;padding-top:6px}
+.pan{position:absolute;top:4px;bottom:4px;width:48%;background:none;border:2px dashed transparent;border-radius:14px}
 .pan:disabled{opacity:1}
 #pL{left:0}#pR{right:0}
-.pan.an{border-color:#2460b5;background:#2460b50d}
-.pan span{font-weight:800;background:#2460b5;color:#fff;border-radius:8px;padding:5px 14px;opacity:0}
-.pan.an span{opacity:1}
+.pan.an{border-color:#a3440f;background:#a3440f0d}
 .pan.fertig{border-color:#1b7d4d;border-style:solid}
-#eq{grid-column:1;grid-row:3;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;font-size:clamp(23px,4.2vw,38px);font-weight:800;line-height:1.25;white-space:nowrap}
-#eq>*{text-align:center;padding:0 8px}
-#eq i{font-style:normal}
-#msg{grid-column:1;grid-row:4;min-height:52px;display:grid;place-items:center;text-align:center;font-size:17px;line-height:1.3;font-weight:600;padding:2px 4px}
-#heft{grid-column:2;grid-row:2/5;background:#fff;border:1px solid #cfd9e8;border-radius:10px;margin:8px 0;padding:12px 14px;overflow:auto;-webkit-overflow-scrolling:touch}
-#heft h3{font-size:15px;color:#56627a;margin-bottom:6px}
-.z{display:grid;grid-template-columns:1fr auto;gap:10px;font-size:18px;font-weight:700;padding:5px 0}
-.z em{font-style:normal;color:#a3440f;border-left:2px solid #b9501a;padding-left:8px;white-space:nowrap}
-#panel{grid-column:1/-1;grid-row:5;background:#fff;border:1px solid #cfd9e8;border-radius:14px;padding:10px;min-height:134px;display:grid;align-items:center}
+#such{position:absolute;inset:8px 0;overflow:auto;display:grid;gap:10px;align-content:center}
+.schritt{background:#fff;border:2px solid #aebdd3;border-radius:12px;padding:10px 14px;min-height:74px;display:grid;grid-template-columns:auto 1fr auto;gap:2px 14px;align-items:center;text-align:left;font-size:21px;font-weight:700}
+.schritt small{grid-row:1/3;color:#56627a;font-weight:700}
+.schritt i{font-style:normal;color:#a3440f}
+.schritt.falsch{border-color:#b3261e;background:#fdeceb}
+#heft{grid-column:2;grid-row:2;background:#fff;border:1px solid #cfd9e8;border-radius:10px;margin:8px 0 0;padding:14px 14px;overflow:auto;-webkit-overflow-scrolling:touch}
+.gl{display:grid;grid-template-columns:1fr auto 1fr auto;gap:6px 9px;align-items:center;font-size:clamp(19px,2.5vw,28px);font-weight:700;line-height:1.5;white-space:nowrap}
+.gl>:nth-child(4n+1){text-align:right}
+.gl .op{color:#a3440f;min-width:3.4em;padding-left:10px;border-left:3px solid transparent}
+.gl .op.da{border-color:#b9501a}
+.gl .jetzt{color:#8a96aa}
+.feld{display:inline-block;min-width:2.1em;min-height:1.5em;padding:0 .25em;margin:1px 0;border:2px solid #7f9cc7;border-radius:7px;background:#f4f8fe;text-align:center;vertical-align:middle;line-height:1.4;font-weight:800;color:#1b4b90}
+.feld.an{border-color:#2460b5;box-shadow:0 0 0 3px #2460b52e;background:#fff}
+.feld.x{border-color:#b3261e;color:#b3261e;background:#fdeceb}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.2;font-size:.86em}
+.fr>span:first-child{border-bottom:2px solid currentColor;padding:0 .3em 1px}
+#probe{margin-top:12px;padding-top:10px;border-top:2px dashed #cfd9e8;font-size:clamp(18px,2.2vw,24px);font-weight:700;line-height:1.7}
+#probe b{display:block;font-size:15px;color:#56627a;line-height:1.3}
+#msg{grid-column:1/-1;grid-row:3;min-height:50px;display:grid;place-items:center;text-align:center;font-size:17px;line-height:1.3;font-weight:600;padding:2px 4px}
+#panel{grid-column:1/-1;grid-row:4;background:#fff;border:1px solid #cfd9e8;border-radius:14px;padding:10px;min-height:130px;display:grid;align-items:center}
 #ctrl{display:grid;gap:8px}
 .row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;align-items:center}
-.op{min-height:54px;flex:1 1 auto;max-width:230px;padding:0 12px;border-radius:10px;border:2px solid #aebdd3;background:#fff;font-weight:700}
-.op.an{border-color:#2460b5;background:#2460b5;color:#fff}
-.zi{min-width:44px;min-height:48px;flex:1 1 44px;max-width:72px;border-radius:8px;border:1px solid #aebdd3;background:#f4f8fe;font-size:21px;font-weight:800}
+.ops{min-height:52px;flex:1 1 60px;max-width:150px;border-radius:10px;border:2px solid #aebdd3;background:#fff;font-weight:800;font-size:24px;line-height:1}
+.ops.lang{font-size:16px;font-weight:700;flex:1 1 130px;max-width:190px}
+.ops.an{border-color:#a3440f;background:#a3440f;color:#fff}
+.zi{min-width:44px;min-height:50px;flex:1 1 44px;max-width:68px;border-radius:8px;border:1px solid #aebdd3;background:#f4f8fe;font-size:21px;font-weight:800}
+#ok{min-height:50px;flex:1 1 110px;max-width:170px;padding:0 10px;font-size:17px}
 #ende{display:flex;gap:10px 26px;align-items:center;justify-content:center;flex-wrap:wrap;text-align:center}
 #ende p{font-size:18px}
+#bsp{position:fixed;inset:0;z-index:3;overflow:auto;display:flex;padding:max(14px,env(safe-area-inset-top)) 14px max(14px,env(safe-area-inset-bottom));background:#f7fafff5}
+#bsp>div{margin:auto;width:100%;max-width:760px;background:#fff;border:1px solid #cfd9e8;border-radius:14px;padding:18px 22px;display:grid;gap:12px}
+#bsp p{font-size:17px}
+#bsp svg{width:100%;height:auto;max-height:150px;display:block}
+#bsp .gl{justify-self:center;font-size:clamp(18px,3vw,25px)}
+#bsp .go{justify-self:center}
 @media(max-width:820px){
- #game{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr) auto auto auto}
- #heft{grid-column:1;grid-row:2;height:clamp(80px,19vh,200px);padding:8px 14px}
- #heft h3{display:none}
- #stage{grid-row:3}#eq{grid-row:4}#msg{grid-row:5}#panel{grid-row:6}
+ #game{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) minmax(0,1fr) auto auto}
+ #heft{grid-column:1;grid-row:3;margin-top:4px}
+ #msg{grid-row:4}#panel{grid-row:5}
+ .gl{font-size:clamp(19px,3.4vw,28px)}
 }
-@media(max-width:560px){#game{padding-left:8px;padding-right:8px}#hud{gap:6px;font-size:14px}#hud .btn{padding:0 8px}#zuege{padding:6px 8px}.op{font-size:14px;padding:0 6px;min-height:46px}.zi{flex-basis:15%;min-height:44px}.row{gap:5px}#msg{font-size:15px}}
+@media(max-width:560px){#game{padding-left:8px;padding-right:8px}#hud{gap:7px;font-size:14px}#hud .btn{padding:0 9px}#leben{font-size:18px;letter-spacing:1px}.ops{min-height:44px}.ops.lang{font-size:14px;flex-basis:90px;padding:0 4px}.zi{flex-basis:13%;min-height:44px}.row{gap:5px}#heft{padding:8px}.gl{gap:3px 6px}.gl .op{min-width:2.6em;padding-left:6px}#msg{font-size:15px}.schritt{font-size:17px;padding:8px 10px}}
 </style>
 </head>
 <body>
 <div id="menu"></div>
+<div id="bsp" role="dialog" aria-modal="true" aria-labelledby="bspt" hidden></div>
 <div id="game" hidden>
-  <div id="hud"><button class="btn" id="raus">Menü</button><span id="lv"></span><button class="btn" id="tipp">Tipp (1 Zug)</button><span id="zuege"></span></div>
+  <div id="hud"><button class="btn" id="raus">Menü</button><span id="lv"></span><button class="btn" id="tipp">Tipp</button><span id="pkt"></span><span id="leben"></span></div>
+  <div id="stage"><canvas id="c" aria-hidden="true"></canvas><button class="pan" id="pL"></button><button class="pan" id="pR"></button><div id="such" hidden></div></div>
   <div id="heft"></div>
-  <div id="stage"><canvas id="c" aria-hidden="true"></canvas>
-    <button class="pan" id="pL"><span></span></button><button class="pan" id="pR"><span></span></button></div>
-  <div id="eq"><span id="eL"></span><i id="eM">=</i><span id="eR"></span></div>
   <div id="msg" role="status"></div>
   <div id="panel"><div id="ctrl"><div class="row" id="ops"></div><div class="row" id="zif"></div></div><div id="ende" hidden></div></div>
 </div>
 
 <script id="logik">
 /* ===== Mathematik =====
-   Eine Seite ist m · (p·x + q) + a·x + c. Pakete: m Stück mit je p Kisten und q Gewichten. */
+   Eine Seite ist  m · (p·x + q)  +  num·x/den  +  c.  cf: die Zahl steht vor dem x (5 + 2 · x). */
 const ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
 const pick=a=>a[Math.floor(Math.random()*a.length)];
-const norm=s=>{s={...s};if(s.m===1){s.a+=s.p;s.c+=s.q;s.m=0}if(!s.m)s.p=s.q=0;return s};
-const S=(a,c,m=0,p=0,q=0)=>norm({a,c,m,p,q});
-const wert=(s,x)=>s.m*(s.p*x+s.q)+s.a*x+s.c;
-const summe=t=>t.length?t.map(([v,tx],i)=>i?` ${v<0?'−':'+'} ${tx}`:(v<0?'−':'')+tx).join(''):'0';
-/* xs: Text für x; bei der Probe wird eine Zahl eingesetzt */
-const kx=(k,xs)=>k===1?xs:xs==='x'?k+'x':`${k} · ${xs}`;
-const term=(s,xs='x')=>{const t=[];
-  if(s.m)t.push([1,`${s.m} · (${summe([[1,kx(s.p,xs)],...(s.q?[[s.q,Math.abs(s.q)]]:[])])})`]);
-  if(s.a)t.push([1,kx(s.a,xs)]);if(s.c)t.push([s.c,Math.abs(s.c)]);return summe(t)};
-const opText=o=>({sub:`− ${o.n}`,add:`+ ${o.n}`,box:`− ${o.n===1?'':o.n}x`,div:`: ${o.n}`,open:'Klammer auflösen'})[o.t];
-/* führt einen Zug auf einer Seite aus: {s} oder {err} */
-const zug=(s,o,neg)=>{const n=o.n;
-  if(o.t==='sub'){if(!neg&&s.c<n)return{err:s.c?`Hier ${s.c===1?'liegt nur 1 Gewicht':`liegen nur ${s.c} Gewichte`}, du kannst nicht ${n} wegnehmen.`:'Hier liegen keine Gewichte zum Wegnehmen.'};return{s:norm({...s,c:s.c-n})}}
-  if(o.t==='add')return{s:norm({...s,c:s.c+n})};
-  if(o.t==='box'){if(s.a<n)return{err:s.m?'Die Kisten stecken in Paketen. Dafür musst du zuerst die Klammer auflösen.':s.a?`Hier ${s.a===1?'steht nur 1 Kiste':`stehen nur ${s.a} Kisten`}.`:'Auf dieser Schale steht keine Kiste.'};return{s:norm({...s,a:s.a-n})}}
-  if(o.t==='div'){if(n<2)return{err:'Durch 1 teilen ändert nichts.'};
-    const r={...s};if(s.a%n)return{err:`${s.a===1?'1 Kiste lässt':`${s.a} Kisten lassen`} sich nicht in ${n} gleiche Teile aufteilen.`};
-    if(s.c%n){const k=Math.abs(s.c);return{err:`${k} ${s.c<0?(k===1?'Ballon lässt':'Ballons lassen'):(k===1?'Gewicht lässt':'Gewichte lassen')} sich nicht in ${n} gleiche Teile aufteilen.`}}
-    if(s.m){if(s.m%n===0)r.m/=n;else if(s.p%n===0&&s.q%n===0){r.p/=n;r.q/=n}else return{err:`Die Pakete lassen sich nicht in ${n} gleiche Teile aufteilen.`}}
-    r.a/=n;r.c/=n;return{s:norm(r)}}
-  if(o.t==='open'){if(!s.m)return{err:'Auf dieser Schale gibt es keine Klammer.'};return{s:{a:s.a+s.m*s.p,c:s.c+s.m*s.q,m:0,p:0,q:0}}}};
-const allein=s=>!s.m&&s.a===1&&!s.c, zahl=s=>!s.m&&!s.a;
-const geloest=(l,r)=>allein(l)&&zahl(r)||allein(r)&&zahl(l);
-const kurz=(l,r)=>[l.m,l.p,l.q,l.a,l.c,r.m,r.p,r.q,r.a,r.c].join();
-/* kürzester Lösungsweg (Breitensuche); breit=true probiert zur Kontrolle alle Zahlen */
-const weg=(L,R,neg,breit)=>{let akt=[{l:L,r:R,w:[]}];const da=new Set([kurz(L,R)]);
-  for(let tiefe=0;tiefe<8;tiefe++){const neu=[];
-    for(const k of akt){if(geloest(k.l,k.r))return k.w;const {l,r}=k,os=[],mx=Math.max(Math.abs(l.c),Math.abs(r.c),l.m,l.a,r.m,r.a,12);
-      if(l.m)os.push({t:'open',seite:0});if(r.m)os.push({t:'open',seite:1});
-      for(let n=1;n<=mx;n++){if(breit||n===l.c||n===r.c)os.push({t:'sub',n});if(breit||n===-l.c||n===-r.c)os.push({t:'add',n});
-        if(n<=Math.min(l.a,r.a)&&(breit||n===Math.min(l.a,r.a)))os.push({t:'box',n});if(n>1)os.push({t:'div',n})}
-      for(const o of os){const A=o.seite===1?{s:l}:zug(l,o,neg),B=o.seite===0?{s:r}:zug(r,o,neg);if(A.err||B.err)continue;const key=kurz(A.s,B.s);if(da.has(key))continue;da.add(key);neu.push({l:A.s,r:B.s,w:[...k.w,o]})}}
-    akt=neu}
-  return null};
-
-/* ===== Aufgaben: h = 0…1 wie schwer; Ergebnis [x, links, rechts] ===== */
 const bis=(a,b)=>ri(a,Math.max(a,Math.floor(b)));
-const gen=[
-  h=>{const x=bis(2,6+9*h),b=bis(2,5+9*h);return[x,S(1,b),S(0,x+b)]},
-  h=>{const a=bis(2,3+3*h),x=bis(2,Math.min(9,36/a));return[x,S(a,0),S(0,a*x)]},
-  h=>{const a=bis(2,3+2*h),x=bis(2,4+3*h),b=bis(1,5+6*h);return[x,S(a,b),S(0,a*x+b)]},
-  h=>{const a=h<.4?1:bis(2,3+h),b=bis(2,5+5*h),u=Math.floor(b/a),x=ri(u+1,u+(a>1?5:9));return[x,S(a,-b),S(0,a*x-b)]},
-  h=>{const c=bis(1,1+2*h),d=ri(h<.3?1:2,3),a=c+d,x=ri(2,7);let b=ri(1,8);if(h>.55&&Math.random()<.5)b=-bis(1,Math.min(6,d*x-1));return[x,S(a,b),S(c,d*x+b)]},
-  h=>{const m=bis(2,3+h),q=ri(1,5),x=ri(2,6);
-    if(h<.35)return[x,S(0,0,m,1,q),S(0,m*(x+q))];
-    if(h<.65){const r=ri(1,6);return[x,S(0,r,m,1,q),S(0,m*(x+q)+r)]}
-    const a=ri(1,m-1);return[x,S(0,0,m,1,q),S(a,m*(x+q)-a*x)]},
-  /* ohne Bilder: größere Zahlen, Minus in der Klammer */
-  h=>{const g=Math.random(),x=bis(3,9+6*h);
-    if(g<.3){const a=bis(3,7+3*h),b=pick([-1,1])*bis(3,12+12*h);return[x,S(a,b),S(0,a*x+b)]}
-    if(g<.65){const c=bis(1,4+3*h),d=ri(2,5),b=pick([-1,1])*bis(2,12+8*h);return[x,S(c+d,b),S(c,d*x+b)]}
-    const m=ri(2,5),p=h>.4?ri(1,3):1,q=pick([-1,1])*ri(1,8),a=h>.2?ri(0,m*p-1):0,r=h>.6&&Math.random()<.5?ri(1,9):0;return[x,S(0,r,m,p,q),S(a,m*(p*x+q)+r-a*x)]}];
-const aufgabe=(k,h,neg)=>{for(let v=0;v<500;v++){let[x,l,r]=gen[k](h);if(wert(l,x)!==wert(r,x)||wert(l,x)<1||geloest(l,r)||Math.max(Math.abs(l.c),Math.abs(r.c))>99)continue;
-  if(Math.random()<.3)[l,r]=[r,l];const w=weg(l,r,neg);if(w)return{x,l,r,w,neg}}};
+const ggt=(a,b)=>b?ggt(b,a%b):a;
+const r3=v=>Math.round(v*1000)/1000;
+const schoen=v=>Math.abs(v*10-Math.round(v*10))<1e-6;      /* höchstens eine Kommastelle */
+const fmt=v=>String(r3(v)).replace('.',',').replace('-','− ');
+const norm=s=>{s={...s};if(s.m===1){s.num+=s.p;s.c+=s.q;s.m=0}if(!s.m)s.p=s.q=0;if(!s.num)s.den=1;s.c=r3(s.c);return s};
+const X=(num,c=0,den=1,cf=false)=>norm({m:0,p:0,q:0,num,den,c,cf}), Z=c=>X(0,c), K=(m,q,c=0)=>norm({m,p:1,q,num:0,den:1,c,cf:false});
+const wert=(s,x)=>r3(s.m*(s.p*x+s.q)+s.num*x/s.den+s.c);
+const hatX=s=>!!(s.m||s.num), allein=s=>!s.m&&s.num===1&&s.den===1&&!s.c;
+const geloest=g=>allein(g.l)&&!hatX(g.r)||allein(g.r)&&!hatX(g.l);
+const OPZ={add:'+',sub:'−',mul:'·',div:':'};
+const opText=o=>o.t==='open'?'Klammer':o.t==='box'?`− ${o.n===1?'':o.n+' · '}x`:`${OPZ[o.t]} ${fmt(o.n)}`;
+
+/* Umformung auf EINER Seite: {s} oder {err} */
+const zug=(s,o)=>{const n=o.n,t={...s};
+  if(o.t==='add')t.c+=n;
+  else if(o.t==='sub')t.c-=n;
+  else if(o.t==='box'){if(s.num<n||s.den>1)return{err:s.m?'Das x steckt in der Klammer. Löse zuerst die Klammer auf.':'So viele x gibt es nicht auf beiden Seiten.'};t.num-=n}
+  else if(o.t==='open'){if(s.m){t.num+=s.m*s.p;t.c+=s.m*s.q;t.m=0}}
+  else if(o.t==='mul'){t.c*=n;if(s.m)t.m*=n;if(s.num){const g=ggt(n,s.den);t.den=s.den/g;t.num=s.num*n/g}}
+  else{t.c/=n;if(s.m){if(s.m%n===0)t.m/=n;else if(s.p%n===0&&s.q%n===0){t.p/=n;t.q/=n}else return{err:`Die Klammer lässt sich nicht einfach durch ${n} teilen.`}}
+    if(s.num){const g=ggt(n,s.num);t.num=s.num/g;t.den=s.den*n/g}}
+  return{s:norm(t)}};
+/* Umformung der ganzen Gleichung, mit den Einwänden, die man auch im Heft hätte */
+const umform=(g,o)=>{
+  if(o.t==='open'&&!g.l.m&&!g.r.m)return{err:'Hier gibt es keine Klammer mehr.'};
+  if((o.t==='mul'||o.t==='div')&&o.n===1)return{err:'Mal 1 oder geteilt durch 1 ändert nichts.'};
+  const a=zug(g.l,o),b=zug(g.r,o);if(a.err||b.err)return{err:a.err||b.err};
+  for(const [s,v] of [[a.s,g.l],[b.s,g.r]]){
+    if(!hatX(s)&&s.c<0)return{err:`${fmt(v.c)} − ${fmt(o.n)} wäre weniger als 0. Überlege: Welche Umformung hebt die Zahl beim x auf?`};
+    if(!schoen(s.c)||!schoen(s.q))return{err:[g.l,g.r].some(q=>hatX(q)&&q.c)?`Durch ${fmt(o.n)} geht nicht alles schön auf. Bring zuerst die Zahl mit Plus oder Minus weg.`:`Durch ${fmt(o.n)} geht das nicht schön auf. Schau, welche Zahl direkt beim x steht.`};
+    if(Math.abs(s.c)>99999||s.num>999||s.den>999)return{err:'Die Zahlen werden viel zu groß.'}}
+  return{g:{l:a.s,r:b.s}}};
+/* nächster Schritt wie im Buch: Klammer, x auf eine Seite, plus/minus, mal, geteilt */
+const naechster=g=>{const {l,r}=g;if(geloest(g))return null;
+  const k=l.m?l:r.m?r:null;if(k){const a=k===l?r:l;return !k.num&&!k.c&&!hatX(a)&&a.c%k.m===0?{t:'div',n:k.m}:{t:'open'}}
+  if(l.num&&r.num)return{t:'box',n:Math.min(l.num,r.num)};
+  const s=l.num?l:r;return s.c>0?{t:'sub',n:s.c}:s.c<0?{t:'add',n:-s.c}:s.den>1?{t:'mul',n:s.den}:{t:'div',n:s.num}};
+const buchweg=g=>{const w=[];for(let i=0;i<9;i++){const o=naechster(g);if(!o)return w;const u=umform(g,o);if(u.err)return null;w.push(o);g=u.g}return null};
+
+/* ===== Schreibweise: Bausteine {t} Text, {b} Lücke, {fr,d} Bruch =====
+   Mit pr (Seite vor der Umformung) wird jede Zahl, die sich geändert hat, zur Lücke. */
+const seite=(s,pr,stil)=>{const T=[];let erst=true;
+  const vz=neg=>{T.push({t:erst?(neg?'− ':''):neg?' − ':' + '});erst=false};
+  const zahl=(v,alt,k)=>pr&&v!==alt?{b:1,v,k}:{t:fmt(v)};
+  const C=()=>{if(!s.c&&hatX(s))return;vz(s.c<0);T.push(pr&&s.c!==pr.c?{b:1,v:Math.abs(s.c),k:s.c<0?'-':'+'}:{t:fmt(Math.abs(s.c))})};
+  const XT=()=>{if(!s.num)return;vz(false);const u=s.num===1?[{t:'x'}]:[zahl(s.num,pr&&pr.num,'x'),{t:' · x'}];
+    if(s.den===1)T.push(...u);else if(stil===':')T.push(...u,{t:` : ${s.den}`});else T.push({fr:u,d:s.den})};
+  const M=()=>{if(!s.m)return;vz(false);T.push(zahl(s.m,pr&&pr.m,'m'),{t:` · (${s.p===1?'':s.p+' · '}x ${s.q<0?'−':'+'} ${Math.abs(s.q)})`})};
+  if(s.cf&&s.c>0){C();XT()}else{M();XT();C()}return T};
+const flach=T=>T.flatMap(t=>t.fr?t.fr:[t]);
+const alsText=T=>T.map(t=>t.fr?alsText(t.fr)+' : '+t.d:t.b?'□':t.t).join('');
+const term=s=>alsText(seite(s));
+/* Probe: x eingesetzt, dann mit Lücken ausrechnen */
+const eingesetzt=(s,x)=>alsText(seite(s)).replace('x',fmt(x));
+const probe=(s,x)=>{const ges={b:1,v:wert(s,x)};if(!s.m&&s.c&&(s.num>1||s.den>1)){const p={b:1,v:r3(s.num*x/s.den)},z={t:fmt(Math.abs(s.c))};
+  return s.cf&&s.c>0?[z,{t:' + '},p,{t:' = '},ges]:[p,{t:s.c<0?' − ':' + '},z,{t:' = '},ges]}return[ges]};
+
+/* ===== Aufgaben ===== gross: größere Zahlen ohne Bilder, f: Faktor für Endlos */
+const gen={
+  plus:(gross,f)=>{const b=gross?bis(13,70*f):ri(2,9),x=gross?bis(11,60*f):ri(2,12);return[x,X(1,b,1,Math.random()<.35),Z(x+b)]},
+  minus:(gross,f)=>{const b=gross?bis(13,60*f):ri(2,8),x=b+(gross?bis(5,60*f):ri(1,10));return[x,X(1,-b),Z(x-b)]},
+  mal:(gross,f)=>{const a=gross?bis(3,12*f):ri(2,5),x=gross?bis(6,20*f):ri(2,Math.min(8,36/a|0));return[x,X(a),Z(a*x)]},
+  geteilt:(gross,f)=>{const d=gross?bis(3,12*f):ri(2,5),q=gross?bis(5,20*f):ri(2,9);return[d*q,X(1,0,d),Z(q)]},
+  zweiPlus:(gross,f)=>{const a=gross?bis(3,12*f):ri(2,5),x=gross?bis(3,12*f):ri(2,6),b=gross?bis(8,50*f):ri(1,8);return[x,X(a,b,1,Math.random()<.3),Z(a*x+b)]},
+  zweiMinus:(gross,f)=>{const a=gross?bis(3,12*f):ri(2,4),x=gross?bis(4,12*f):ri(3,8),b=gross?bis(5,Math.min(50*f,a*x-1)):ri(2,Math.min(9,a*x-1));return[x,X(a,-b),Z(a*x-b)]},
+  zweiGeteilt:(gross,f)=>{const d=gross?bis(3,9*f):ri(2,4),q=gross?bis(6,20*f):ri(3,8),b=pick([1,-1])*(gross?bis(3,30*f):ri(1,6));return[d*q,X(1,b,d,b>0&&Math.random()<.3),Z(q+b)]},
+  komma:(gross,f)=>{const a=pick([2,4,5,6]),b=pick([1,-1])*bis(3,25*f),x=bis(5,19*f)/2;return[x,X(a,b),Z(r3(a*x+b))]},
+  drei:(gross,f)=>{const d=ri(2,6),a=ri(2,7),k=bis(1,4*f)*a;return[k*d/a,X(a,pick([1,-1])*bis(1,15*f),d),null]},
+  dreiKomma:(gross,f)=>{const d=ri(2,9),a=pick([2,4,5,6]),k=bis(2,9*f);return[r3(k*d/a),X(a,pick([1,-1])*bis(1,15*f),d),null]},
+  beide:()=>{const c=ri(1,3),d=ri(2,3),x=ri(2,7),b=Math.random()<.4?-ri(1,Math.min(6,d*x-1)):ri(1,8);return[x,X(c+d,b),X(c,d*x+b)]},
+  klammer:()=>{const m=ri(2,4),q=ri(1,5),x=ri(2,6);return[x,K(m,q),Z(m*(x+q))]},
+  klammerBeide:()=>{const m=ri(2,4),q=ri(1,5),x=ri(2,6),a=ri(1,m-1);return[x,K(m,q),X(a,m*(x+q)-a*x)]}};
+const aufgabe=(art,gross,tausch,f=1)=>{for(let v=0;v<3000;v++){let [x,l,r]=gen[art](gross,f);if(!r)r=Z(wert(l,x));
+  if(!schoen(x)||x<=0||r.c<=0||x===1||!schoen(r.c)||l.num>1&&l.den>1&&ggt(l.num,l.den)>1)continue;
+  if((art==='komma'||art==='dreiKomma')&&Number.isInteger(x)||art==='drei'&&!Number.isInteger(x))continue;
+  let g={l,r};if(tausch&&Math.random()<.4)g={l:r,r:l};const w=buchweg(g);if(!w||!w.length)continue;return{x,g,w,bild:!gross}}};
+/* Rechenweg mit genau einem Fehler; falsch = Nummer des falschen Schritts */
+const FEHLER=['gegen','seite','malnur','teil','rechne'];
+const mitFehler=(art,f=1)=>{for(let v=0;v<3000;v++){
+  const A=aufgabe(art==='malnur'?'zweiGeteilt':art==='teil'?pick(['zweiPlus','zweiMinus']):pick(['zweiPlus','zweiMinus','zweiGeteilt']),false,false,f);
+  let g=A.g,o,n,falsch=0,grund;const c=g.l.c,b=Math.abs(c),R=g.r.c,ohne={...g.l,c:0},S=[];
+  if(art==='gegen'){o={t:c>0?'add':'sub',n:b};n={l:ohne,r:Z(c>0?R+b:R-b)};grund=`Das Gegenteil von „${c>0?'+':'−'} ${b}“ ist „${c>0?'−':'+'} ${b}“.`}
+  else if(art==='seite'){o=naechster(g);n={l:ohne,r:Z(R)};grund=`„${opText(o)}“ wurde nur links gemacht. Rechts fehlt es.`}
+  else if(art==='malnur'){o={t:'mul',n:g.l.den};n={l:{...g.l,den:1},r:Z(R*g.l.den)};grund=`Auch die ${b} muss mal ${g.l.den} genommen werden. Einfacher ist es, zuerst die ${b} wegzubringen.`}
+  else if(art==='rechne'){o=naechster(g);const u=umform(g,o).g,d=pick([1,-1,2,-2,10]);n={l:u.l,r:Z(u.r.c+d)};grund=`Verrechnet: ${fmt(R)} ${opText(o)} ist ${fmt(u.r.c)}, nicht ${fmt(n.r.c)}.`}
+  else{const o1=naechster(g);S.push({...g,o:o1});g=umform(g,o1).g;o={t:'div',n:g.l.num};n={l:X(1),r:Z(g.r.c-g.l.num)};falsch=1;grund=`${fmt(g.r.c)} : ${g.l.num} ist ${fmt(g.r.c/g.l.num)}, nicht ${fmt(n.r.c)}. Hier wurde minus gerechnet.`;if(n.r.c===g.r.c/g.l.num)continue}
+  if(n.r.c<=0)continue;S.push({...g,o});const w=buchweg(n);if(!w)continue;let h=n;for(const p of w){S.push({...h,o:p});h=umform(h,p).g}S.push({...h});
+  if(S.some(z=>!schoen(z.r.c)||z.r.c<=0))continue;
+  return{...A,bild:false,f:{zeilen:S,falsch,grund}}}};
 const LEVELS=[
-  {name:'Wegnehmen',bsp:'x + 3 = 8',n:6,ops:['sub','add','div'],c:'#2460b5'},
-  {name:'Teilen',bsp:'3x = 12',n:6,ops:['sub','add','div'],c:'#1b7d4d'},
-  {name:'Zwei Schritte',bsp:'2x + 3 = 11',n:8,ops:['sub','add','div'],c:'#17757b'},
-  {name:'Minus: Ballons ziehen nach oben',bsp:'x − 4 = 6',n:8,ops:['sub','add','div'],neg:1,c:'#a3611a'},
-  {name:'Kisten auf beiden Seiten',bsp:'3x + 2 = x + 10',n:8,ops:['sub','add','box','div'],neg:1,c:'#b3403a'},
-  {name:'Klammern sind Pakete',bsp:'2 · (x + 3) = 14',n:8,ops:['sub','add','box','div','open'],neg:1,c:'#7a4bb0'},
-  {name:'Endlos',bsp:'Immer schwerer, ab der 6. Aufgabe ohne Bilder',ops:['sub','add','box','div','open'],neg:1,endlos:1,c:'#56627a'}];
-const neueAufgabe=(l,i)=>{const L=LEVELS[l];if(!L.endlos)return aufgabe(l,i/(L.n-1),!!L.neg);return i<5?aufgabe([2,3,4,5,5][i],[.5,.8,.8,.3,.9][i],true):aufgabe(6,Math.min(1,(i-5)/15),true)};
+  {name:'Plus und Minus',bsp:'x + 3 = 8 und x − 4 = 8',n:8,c:'#2460b5',a:i=>aufgabe(i<3||i===6?'plus':'minus',i>5,i>3)},
+  {name:'Mal und Geteilt',bsp:'3 · x = 12 und x : 3 = 5',n:8,c:'#1b7d4d',a:i=>aufgabe(i<3||i===6?'mal':'geteilt',i>5,i>3)},
+  {name:'Zwei Schritte mit Plus',bsp:'2 · x + 3 = 11',n:8,c:'#17757b',a:i=>aufgabe('zweiPlus',i>4,i>3)},
+  {name:'Zwei Schritte mit Minus',bsp:'4 · x − 5 = 31',n:8,c:'#a3611a',a:i=>aufgabe('zweiMinus',i>4,i>3)},
+  {name:'Zwei Schritte mit Geteilt',bsp:'x : 3 + 2 = 6, als Bruch geschrieben',n:8,c:'#b3403a',a:i=>aufgabe('zweiGeteilt',i>4,i>3)},
+  {name:'Fehler finden',bsp:'Welcher Schritt ist falsch?',n:6,c:'#7a4bb0',fehler:1},
+  {name:'Profi',bsp:'3 · x : 4 − 2 = 7, drei Schritte und Kommazahlen',n:8,c:'#1c2638',a:i=>aufgabe(i<2?'komma':i<5?'drei':'dreiKomma',true,i>3)},
+  {name:'Endlos',bsp:'Alles gemischt, wird immer schwerer',endlos:1,c:'#56627a',a:i=>{const f=1+Math.max(0,i-5)/25,k=i<3?['plus','minus','mal','geteilt']:i<6?['zweiPlus','zweiMinus']:i<10?['zweiPlus','zweiMinus','zweiGeteilt']:i<15?['zweiMinus','zweiGeteilt','komma','drei']:['zweiGeteilt','komma','drei','dreiKomma','dreiKomma'];
+    return i>6&&Math.random()<.15?mitFehler(pick(FEHLER)):aufgabe(pick(k),i>3,true,f)}},
+  {name:'Zusatz für Schnelle',bsp:'5 · x − 2 = 3 · x + 8 und 2 · (x + 3) = 14, über den Stoff hinaus',n:8,c:'#56627a',zusatz:1,a:i=>aufgabe(i<3?'beide':i<5?'klammer':'klammerBeide',false,i>2)}];
 </script>
 
 <script>
 /* ===== Speicher & Ton ===== */
 const $=s=>document.querySelector(s);
-const KEY='gleichgewicht-v1',save={medal:[0,0,0,0,0,0],best:0,ton:true};
+const KEY='gleichgewicht-v2',save={medal:{},pkt:{},best:0,ton:true};
 try{Object.assign(save,JSON.parse(localStorage.getItem(KEY))||{})}catch(e){}
 const store=()=>{try{localStorage.setItem(KEY,JSON.stringify(save))}catch(e){}};
 let ac;const beep=(fs,type='sine')=>{if(!save.ton)return;try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume();fs.forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+i*.09;o.type=type;o.frequency.value=f;g.gain.setValueAtTime(.1,t);g.gain.exponentialRampToValueAtTime(.001,t+.18);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.2)})}catch(e){}};
 const RUHIG=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const MED=['','Bronze','Silber','Gold'];
-const zz=n=>n===1?'1 Zug':n+' Züge', zzn=n=>n===1?'1 Zug':n+' Zügen';
 
 /* ===== Menü ===== */
 const menu=()=>{G=null;$('#game').hidden=true;const m=$('#menu');m.hidden=false;
-  m.innerHTML=`<div class="box">${location.protocol==='file:'?'':'<a class="back" href="../index.html">‹ Mathematik</a>'}<h1>Gleichgewicht</h1><p class="sub">Finde heraus, wie schwer die Kiste x ist.</p>
-  <div class="regeln"><p><b>Ziel:</b> Eine Kiste steht allein auf einer Schale, auf der anderen liegen nur Gewichte.</p><p><b>Regel:</b> Was du links tust, musst du auch rechts tun. Sonst kippt die Waage.</p><p><b>Züge:</b> Dein Vorrat ist begrenzt. Umwege kosten Züge, kürzeste Wege bringen welche zurück.</p></div>
-  <div class="list">${LEVELS.map((L,i)=>`<button class="lvl" data-l="${i}" style="--c:${L.c}"><span class="no">${L.endlos?'∞':i+1}</span><span><b>${L.name}</b><small>${L.bsp}</small></span>${L.endlos?`<em>Rekord ${save.best}</em>`:`<em class="m${save.medal[i]}">${MED[save.medal[i]]||'offen'}</em>`}</button>`).join('')}</div>
+  const zeile=(L,i)=>{const md=save.medal[i]||0;return `<button class="lvl" data-l="${i}" style="--c:${L.c}"><span class="no">${L.endlos?'∞':L.zusatz?'+':i+1}</span><span><b>${L.name}</b><small>${L.bsp}</small></span>${L.endlos?`<em>Rekord ${save.best}</em>`:`<em class="m${md}">${md?`${MED[md]} · ${save.pkt[i]||0} P`:'offen'}</em>`}</button>`};
+  m.innerHTML=`<div class="box">${location.protocol==='file:'?'':'<a class="back" href="../index.html">‹ Mathematik</a>'}<h1>Gleichgewicht</h1><p class="sub">Löse die Gleichung Schritt für Schritt wie im Heft.</p>
+  <div class="regeln"><p><b>1. Umformen:</b> Wähle z. B. + 5 und tippe dann auf <b>beide Schalen</b>.</p><p><b>2. Neue Gleichung:</b> Schreib auf, was sich geändert hat. Stimmt es nicht, kippt die Waage.</p><p><b>3. Probe:</b> Setz dein x ein. Dann geht die Kiste auf.</p><p>Du hast 3 Leben. Ein Rechenfehler kostet eines.</p></div>
+  <div class="list">${LEVELS.map(zeile).join('')}</div>
   <label><input type="checkbox" id="ton" ${save.ton?'checked':''}>Ton</label></div>`;
   m.querySelectorAll('.lvl').forEach(b=>b.onclick=()=>start(+b.dataset.l));$('#ton').onchange=e=>{save.ton=e.target.checked;store()}};
 
-/* ===== Spielablauf ===== */
+/* ===== Spielablauf =====
+   phase: such (Fehler suchen) → op (Umformung wählen) ⇄ num (Zeile ausrechnen) → probe → ende */
 let G=null;
-const OPN={sub:'− Gewichte',add:'+ Gewichte',box:'− Kisten (x)',div:': teilen',open:'Klammer auflösen'};
-const start=l=>{G={l,i:0,frei:3,perfekt:0,serie:0};$('#menu').hidden=true;$('#game').hidden=false;groesse();lade()};
-const lade=()=>{const L=LEVELS[G.l];let A,v=0;do A=neueAufgabe(G.l,G.i);while(v++<20&&G.alt===kurz(A.l,A.r));G.alt=kurz(A.l,A.r);
-  Object.assign(G,{A,s:[A.l,A.r],z:G.frei+A.w.length,used:0,halb:null,op:null,n:'',frisch:true,zeilen:[{l:A.l,r:A.r}],fertig:false,bild:!L.endlos||G.i<5,auf:0,tipps:0});
+const start=l=>{G={l,i:0,leben:3,pkt:0,serie:0,fehler:0,arten:[]};$('#menu').hidden=true;$('#game').hidden=false;lade()};
+const lade=()=>{const L=LEVELS[G.l];let A,v=0;
+  do{if(L.fehler){if(!G.arten.length)G.arten=FEHLER.slice().sort(()=>Math.random()-.5);A=mitFehler(G.arten.pop())}else A=L.a(G.i)}while(v++<20&&G.alt===JSON.stringify(A.g));
+  Object.assign(G,{alt:JSON.stringify(A.g),A,g:A.g,zeilen:[],neu:null,o:null,op:null,n:'',xk:false,fld:[],akt:0,phase:A.f?'such':'op',sauber:true,pr:null,halb:null,kippen:0,auf:false,stil:G.l===1||L.endlos&&G.i<3?':':'/'});
+  if(A.f){G.zeilen=A.f.zeilen.slice(0,A.f.falsch);G.g={l:A.f.zeilen[A.f.falsch].l,r:A.f.zeilen[A.f.falsch].r}}
   $('#ende').hidden=true;$('#ctrl').hidden=false;
-  $('#ops').innerHTML=L.ops.map(o=>`<button class="op" data-o="${o}">${OPN[o]}</button>`).join('');
-  $('#zif').innerHTML=[1,2,3,4,5,6,7,8,9,0].map(d=>`<button class="zi" data-d="${d}">${d}</button>`).join('')+'<button class="zi" data-d="x" aria-label="Ziffer löschen">⌫</button>';
-  items=[[],[]];geister=[];kipp=0;bau();zeig();
-  sag(G.i===0&&G.l===0?'Was muss weg, damit die Kiste allein steht? Wähle unten einen Zug und eine Zahl.':G.i===0&&G.l===3?'Jeder Ballon hebt 1 Gewicht auf. Wie wirst du die Ballons los?':G.i===0&&G.l===5?'In jedem Paket ist das Gleiche. Muss man die Pakete wirklich auspacken?':L.endlos&&G.i===5?'Ab jetzt ohne Bilder: Du siehst nur noch die Gleichung.':`Lösbar in ${zzn(A.w.length)}. Plane zuerst!`)};
+  $('#ops').innerHTML=['add','sub','mul','div'].map(o=>`<button class="ops" data-o="${o}" aria-label="${{add:'plus',sub:'minus',mul:'mal',div:'geteilt durch'}[o]}">${OPZ[o]}</button>`).join('')+(L.zusatz?'<button class="ops lang" data-o="open">Klammer auflösen</button>':'')+'<button class="ops lang" id="rueck">Zeile zurück</button>';
+  $('#zif').innerHTML=[1,2,3,4,5,6,7,8,9,0].map(d=>`<button class="zi" data-d="${d}">${d}</button>`).join('')+'<button class="zi" data-d="," aria-label="Komma">,</button>'+(L.zusatz?'<button class="zi" data-d="x">x</button>':'')+'<button class="zi" data-d="b" aria-label="Ziffer löschen">⌫</button><button class="go" id="ok"></button>';
+  $('#rueck').onclick=rueck;$('#ok').onclick=ok;
+  items=[[],[]];geister=[];kipp=0;if(A.f)suchZeig();zeig();groesse();if(L.zusatz&&G.i===3)beispiel();
+  sag(A.f?'In diesem Rechenweg ist ein Fehler. Tippe auf den falschen Schritt.':G.i===0&&G.l<5?['Was musst du auf beiden Seiten tun, damit x allein steht?','Was ist das Gegenteil von „mal“?','Im Heft zuerst Plus und Minus, dann Mal und Geteilt.','Jeder Ballon hebt 1 Gewicht auf. Wie wirst du ihn los?','Der Bruchstrich bedeutet „geteilt“. Links steht nur ein Teil der Kiste.'][G.l]:G.l===0&&G.i===3?'Jeder Ballon hebt 1 Gewicht auf. Wie wirst du die Ballons los?':G.l===1&&G.i===3?'Hier steht nur ein Teil der Kiste. Wie bekommst du die ganze?':'Welche Umformung ist sinnvoll?')};
+/* Erklärbeispiel vor der ersten Aufgabe mit Klammer */
+const beispiel=()=>{const k=(a,b)=>`<rect x="${a}" y="${b}" width="42" height="42" rx="3" fill="#d9a45f" stroke="#7d5220" stroke-width="1.5"/><text x="${a+21}" y="${b+29}" font-size="22" fill="#3a2206">x</text>`,
+  w=(a,b)=>`<rect x="${a}" y="${b}" width="19" height="19" rx="2" fill="#4a6fa8"/><text x="${a+9.5}" y="${b+14.5}" font-size="13" fill="#fff">1</text>`,
+  pk=a=>`<rect x="${a}" y="18" width="92" height="76" rx="8" fill="#efe4fa" stroke="#7a4bb0" stroke-width="2"/>${k(a+10,44)}${[24,46,68].map(b=>w(a+62,b)).join('')}`;
+  const e=$('#bsp');e.hidden=false;G.bsp=true;
+  e.innerHTML=`<div><h2 id="bspt">Beispiel: So löst du eine Klammer auf</h2>
+  <p><b>2 · (x + 3)</b> bedeutet: 2 Pakete, in jedem sind <b>eine Kiste und 3 Gewichte</b>. Beim Auspacken kommt alles heraus:</p>
+  <svg viewBox="0 0 560 122" role="img" aria-label="Zwei Pakete mit je einer Kiste und 3 Gewichten ergeben ausgepackt 2 Kisten und 6 Gewichte" text-anchor="middle" font-family="Segoe UI,system-ui,sans-serif" font-weight="800">${pk(20)}${pk(124)}<text x="118" y="116" font-size="18" fill="#1c2638">2 · (x + 3)</text><text x="280" y="70" font-size="34" fill="#a3440f">=</text>${k(340,50)}${k(388,50)}${[0,1].map(c=>[28,50,72].map(b=>w(452+c*22,b)).join('')).join('')}<text x="418" y="116" font-size="18" fill="#1c2638">2 · x + 6</text></svg>
+  <p>Also die 2 <b>mal beides</b> nehmen: 2 · x und 2 · 3 = 6. <span class="bad">Nicht 2 · x + 3!</span></p>
+  <div class="gl"><span>2 · (x + 3)</span><span>=</span><span>14</span><span class="op da">Klammer</span><span>2 · x + 6</span><span>=</span><span>14</span><span class="op da">− 6</span><span>2 · x</span><span>=</span><span>8</span><span class="op da">: 2</span><span>x</span><span>=</span><span>4</span><span class="op"></span></div>
+  <p><b>Im Spiel:</b> Drücke „Klammer auflösen“ und tippe auf die Schale mit den Paketen. Danach geht es weiter wie gewohnt.</p>
+  <button class="go">Verstanden, los geht’s</button></div>`;
+  const b=e.querySelector('.go');b.onclick=()=>{e.hidden=true;if(G)G.bsp=false};e.scrollTop=0;b.focus({preventScroll:true})};
 const sag=(t,k='')=>{const m=$('#msg');m.textContent=t;m.className=k};
-const karte=()=>!G.op?null:G.op==='open'?{t:'open'}:G.n?{t:G.op,n:+G.n}:null;
-const zeig=()=>{const L=LEVELS[G.l],o=G.fertig?null:karte();
-  $('#lv').textContent=L.endlos?`Endlos · Aufgabe ${G.i+1}`:`Level ${G.l+1} · Aufgabe ${G.i+1}/${L.n}`;
-  $('#zuege').textContent=`Züge: ${G.z}`;$('#zuege').className=G.z<=1?'knapp':'';
-  $('#tipp').disabled=G.fertig||G.z<2||!!G.halb;
-  $('#eL').textContent=term(G.s[0]);$('#eR').textContent=term(G.s[1]);
-  const d=wert(G.s[0],G.A.x)-wert(G.s[1],G.A.x);$('#eM').textContent=d?'≠':'=';$('#eM').className=d?'bad':'good';
-  document.querySelectorAll('.op').forEach(b=>{const an=b.dataset.o===G.op;b.classList.toggle('an',an);b.setAttribute('aria-pressed',an);b.textContent=an&&G.n&&G.op!=='open'?opText({t:G.op,n:+G.n}):OPN[b.dataset.o];if(b.dataset.o==='open')b.disabled=!!G.halb});
-  document.querySelectorAll('.zi').forEach(b=>b.disabled=!G.op||G.op==='open');
-  [['#pL',0,'links'],['#pR',1,'rechts']].forEach(([q,i,w])=>{const b=$(q),f=!!G.halb&&G.halb.i===i;b.disabled=G.fertig;b.classList.toggle('an',!!o&&!f);b.classList.toggle('fertig',f);
-    b.firstChild.textContent=f||!o?'':opText(o);b.setAttribute('aria-label',f?`Schale ${w}: zurücknehmen`:o?`Schale ${w}: ${opText(o)} ausführen`:`Schale ${w}: ${term(G.s[i])}`)});
-  $('#heft').innerHTML='<h3>Rechenweg</h3>'+G.zeilen.map(z=>`<div class="z"><span>${term(z.l)} = ${term(z.r)}</span>${z.o?`<em>${z.o.t==='open'?'Klammer':opText(z.o)}</em>`:''}</div>`).join('');$('#heft').scrollTop=1e4};
-const frage=()=>{const o=karte();if(!o)return sag(G.op?'Wie viel? Tippe die Zahl ein.':'');if(G.halb)return sag(`${G.halb.i?'Rechts':'Links'} ist „${opText(G.halb.o)}“ erledigt. Jetzt die andere Schale!`);sag(o.t==='open'?'Tippe auf die Schale mit der Klammer.':`„${opText(o)}“: Tippe auf eine Schale.`)};
-const waehle=t=>{if(G.fertig||G.halb&&t==='open')return;if(G.op!==t)G.n='';G.op=t;G.frisch=true;zeig();frage()};
-const ziffer=d=>{if(G.fertig||!G.op||G.op==='open')return;if(d==='x')G.n=G.n.slice(0,-1);else{if(G.frisch)G.n='';if(G.n.length<2&&!(G.n===''&&d==='0'))G.n+=d}G.frisch=false;zeig();frage()};
-const zurueck=()=>{G.s[G.halb.i]=G.halb.alt;G.halb=null;G.z++;G.used--;bau();zeig()};
-const tippe=i=>{if(!G||G.fertig)return;const o=karte(),h=G.halb;
-  if(h&&h.i===i){zurueck();return sag('Zurückgenommen, der Zug zählt nicht.')}
-  if(!o)return sag(G.op?'Wie viel? Tippe zuerst eine Zahl ein.':'Wähle zuerst unten einen Zug.');
-  if(h&&(o.t!==h.o.t||o.n!==h.o.n)){G.z=Math.max(0,G.z-1);G.used++;beep([200,140],'sawtooth');G.op=h.o.t;G.n=String(h.o.n);G.frisch=true;zeig();
-    return sag(`Links „${opText(i?h.o:o)}“, rechts „${opText(i?o:h.o)}“: So ist es nicht mehr im Gleichgewicht. Das kostet 1 Zug.`,'bad')}
-  const r=zug(G.s[i],o,G.A.neg);
-  if(r.err){beep([220,180],'triangle');if(h)zurueck();return sag(r.err+(h?' Der Zug geht zurück.':''),'bad')}
-  const alt=G.s[i];if(!h){G.z--;G.used++}
-  G.s[i]=r.s;bau();G.frisch=true;
-  if(o.t!=='open'&&!h){G.halb={i,o,alt};beep([330,260],'triangle');zeig();return frage()}
-  G.halb=null;G.zeilen[G.zeilen.length-1].o=o;G.zeilen.push({l:G.s[0],r:G.s[1]});G.op=null;G.n='';beep([392,523]);
-  if(geloest(...G.s)){G.fertig=true;zeig();sag('');const g=G;setTimeout(()=>{if(G===g)loesung()},RUHIG?0:650);return}
-  zeig();if(G.z<=0)return aus();sag('Wieder im Gleichgewicht. Wie geht es weiter?')};
-const wegText=A=>A.w.map(o=>opText(o).replace(/ /g,'\u00a0')).join(', dann ');
-const loesung=()=>{const A=G.A,L=LEVELS[G.l],k=A.w.length,gut=G.used<=k&&!G.tipps;G.auf=1;beep([523,659,784,1047]);
-  if(gut){G.perfekt++;G.serie++}else G.serie=0;
-  const plus=gut&&G.z<5&&(!L.endlos||G.serie%3===0);G.frei=Math.min(5,G.z+(plus?1:0));
-  const pl=term(A.l,String(A.x)),pr=term(A.r,String(A.x)),w=String(wert(A.l,A.x)),letzte=!L.endlos&&G.i+1>=L.n;
-  if(L.endlos&&G.i+1>save.best){save.best=G.i+1;store()}
-  $('#ctrl').hidden=true;const e=$('#ende');e.hidden=false;
-  e.innerHTML=`<div><h2 class="good">x = ${A.x}</h2><p><b>Probe:</b> ${pl} = ${pr}${pl===w&&pr===w?'':`, also ${w} = ${w}`} ✓</p><p>${gut?`${G.used<k?'Noch kürzer als gedacht!':'Kürzester Weg!'}${plus?' +1 Zug':''}`:G.used<=k||G.tipps&&G.used-G.tipps<=k?'Gelöst, mit Tipp.':`Du: ${zz(G.used)}. Kürzer geht es so: <b>${wegText(A)}</b>`}</p></div><button class="go">${letzte?'Ergebnis':'Weiter'}</button>`;
-  zeig();const b=e.querySelector('button');b.onclick=()=>{if(letzte)return schluss();G.i++;lade()};b.focus({preventScroll:true})};
-const schluss=()=>{const L=LEVELS[G.l],m=G.perfekt===L.n?3:G.perfekt>=L.n*.6?2:1,e=$('#ende');save.medal[G.l]=Math.max(save.medal[G.l],m);store();beep([523,659,784,1047,1319]);
-  e.innerHTML=`<div><h2>Level ${G.l+1} geschafft: ${MED[m]}</h2><p>${G.perfekt} von ${L.n} Aufgaben auf dem kürzesten Weg${m<3?'. Für Gold brauchst du alle.':'.'}</p></div><button class="btn" id="noch">Nochmal</button><button class="go" id="wei">${G.l<5?'Nächstes Level':'Endlos spielen'}</button>`;
-  $('#noch').onclick=()=>start(G.l);$('#wei').onclick=()=>start(G.l+1)};
-const aus=()=>{G.fertig=true;zeig();sag('');beep([300,220,150],'sawtooth');$('#ctrl').hidden=true;const e=$('#ende');e.hidden=false;
-  e.innerHTML=`<div><h2 class="bad">Keine Züge mehr</h2><p>So lässt sich ${term(G.A.l)} = ${term(G.A.r)} lösen: <b>${wegText(G.A)}</b></p>${LEVELS[G.l].endlos?`<p>Gelöst: ${G.i} · Rekord: ${save.best}</p>`:''}</div><button class="go" id="noch">Nochmal versuchen</button>`;$('#noch').onclick=()=>start(G.l)};
-const tipp=()=>{if($('#tipp').disabled)return;const w=weg(G.s[0],G.s[1],G.A.neg);if(!w||!w[0])return;G.z--;G.used++;G.tipps++;zeig();
-  sag({sub:'Tipp: Es liegen noch Gewichte im Weg. Wie viele müssen weg?',add:'Tipp: Ballons verschwinden, wenn du gleich viele Gewichte dazulegst.',box:'Tipp: Auf beiden Schalen stehen Kisten. Wie viele kannst du auf beiden Seiten wegnehmen?',div:'Tipp: Beide Seiten lassen sich in gleiche Teile aufteilen. In wie viele?',open:'Tipp: Hier lohnt es sich, die Klammer aufzulösen.'}[w[0].t])};
-$('#ops').onclick=e=>{const b=e.target.closest('.op');if(b)waehle(b.dataset.o)};
-$('#zif').onclick=e=>{const b=e.target.closest('.zi');if(b)ziffer(b.dataset.d)};
-$('#pL').onclick=()=>tippe(0);$('#pR').onclick=()=>tippe(1);$('#raus').onclick=()=>menu();$('#tipp').onclick=tipp;
-addEventListener('keydown',e=>{if(!G||e.ctrlKey||e.metaKey||e.altKey)return;if(/^\d$/.test(e.key))ziffer(e.key);else if(e.key==='Backspace')ziffer('x');else if(e.key==='ArrowLeft')tippe(0);else if(e.key==='ArrowRight')tippe(1)});
+const zahlVon=t=>t===''||t===','?NaN:parseFloat(t.replace(',','.'));
+const karte=()=>{if(!G.op)return null;if(G.op==='open')return{t:'open'};const n=zahlVon(G.n);if(G.xk)return G.op==='sub'?{t:'box',n:isNaN(n)?1:n}:null;return n>0?{t:G.op,n}:null};
+const html=T=>T.map(t=>t.fr?`<span class="fr"><span>${html(t.fr)}</span><span>${t.d}</span></span>`:t.b?`<span class="feld${t.f===G.akt?' an':''}${t.x?' x':''}" data-f="${t.f}">${t.ein||'&nbsp;'}</span>`:t.t).join('');
+const felder=(...TT)=>{G.fld=TT.flatMap(flach).filter(t=>t.b);G.fld.forEach((f,i)=>{f.f=i;f.ein=''});G.akt=0};
+const zeig=()=>{const L=LEVELS[G.l],p=G.phase,o=karte();
+  $('#lv').textContent=L.endlos?`Endlos · Aufgabe ${G.i+1}`:`${L.zusatz?'Zusatz':'Level '+(G.l+1)} · Aufgabe ${G.i+1}/${L.n}`;
+  $('#leben').textContent='♥'.repeat(G.leben)+'♡'.repeat(3-G.leben);$('#leben').setAttribute('aria-label',`${G.leben} Leben`);$('#pkt').textContent=`${G.pkt} P`;
+  $('#tipp').disabled=p==='ende'||p==='such'||G.halb!==null;
+  document.querySelectorAll('.ops[data-o]').forEach(b=>{b.classList.toggle('an',p==='op'&&b.dataset.o===G.op);b.disabled=p!=='op'||G.halb!==null});
+  $('#rueck').disabled=!(p==='num'||G.halb!==null||p==='op'&&G.zeilen.length>(G.A.f?G.A.f.falsch:0));
+  document.querySelectorAll('.zi').forEach(b=>b.disabled=p==='such'||p==='ende'||G.halb!==null||b.dataset.d==='x'&&p!=='op');
+  const k=$('#ok');k.textContent='Prüfen';k.disabled=p!=='num'&&p!=='probe';
+  [['#pL',0,'links'],['#pR',1,'rechts']].forEach(([q,i,w])=>{const b=$(q),f=G.halb===i;b.hidden=p==='such';b.disabled=p!=='op';b.classList.toggle('an',p==='op'&&!!o&&!f);b.classList.toggle('fertig',f);
+    b.setAttribute('aria-label',`Schale ${w}: ${f?'zurücknehmen':o?opText(o)+' ausführen':term(i?G.g.r:G.g.l)}`)});
+  const s=$('#such');s.hidden=p!=='such';$('#c').style.visibility=p==='such'?'hidden':'';
+  /* Heft */
+  const Z0=(z,op,da)=>`<span>${html(z.L||seite(z.l,null,G.stil))}</span><span>=</span><span>${html(z.R||seite(z.r,null,G.stil))}</span><span class="op${da?' da':''}">${op}</span>`;
+  let h='<div class="gl">'+G.zeilen.map(z=>Z0(z,opText(z.o),1)).join('');
+  if(p==='such')h='<div class="gl">'+Z0(G.A.f.zeilen[0],'');
+  else if(p==='num')h+=Z0(G.g,opText(G.o),1)+Z0(G.neu,'');
+  else if(p==='op')h+=Z0(G.g,G.op?(o?opText(o):(OPZ[G.op]||'')+' ?'):'<span class="jetzt">?</span>',1);
+  else h+=Z0(G.g,'');
+  h+='</div>';
+  if(G.pr)h+=p==='probe'||p==='ende'&&G.auf?`<div id="probe"><b>Probe: x = ${fmt(G.A.x)} einsetzen</b>${G.pr.map(q=>`<div>${q.name}${q.text} = ${html(q.T)}</div>`).join('')}${G.auf?`<div class="good">${fmt(G.pw)} = ${fmt(G.pw)} ✓</div>`:''}</div>`:'';
+  const hf=$('#heft');hf.innerHTML=h;hf.scrollTop=1e4;
+  bau()};
+
+/* ----- Umformung wählen ----- */
+const waehle=t=>{if(!G||G.phase!=='op'||G.halb!==null)return;if(G.op!==t){G.n='';G.xk=false}G.op=t;zeig();sag(t==='open'?'Tippe auf die Schale mit der Klammer.':karte()?`„${opText(karte())}“: Tippe auf beide Schalen.`:`${{add:'Plus',sub:'Minus',mul:'Mal',div:'Geteilt durch'}[t]} wie viel?`)};
+const taste=d=>{if(!G||G.halb!==null)return;
+  if(G.phase==='op'){if(!G.op||G.op==='open')return sag(G.op?'Tippe auf die Schale mit der Klammer.':'Wähle zuerst +, −, · oder :');if(d==='x'){if(G.op!=='sub')return sag('Mit x geht hier nur Minus.');G.xk=!G.xk}else G.n=tippe(G.n,d);zeig();return sag(karte()?`„${opText(karte())}“: Tippe auf beide Schalen.`:'')}
+  if(G.phase==='num'||G.phase==='probe'){if(d==='x')return;const f=G.fld[G.akt];if(f.x){f.x=false;f.ein='';G.kippen=0;sag('')}f.ein=tippe(f.ein,d);zeig()}};
+const tippe=(s,d)=>d==='b'?s.slice(0,-1):d===','?(s&&!s.includes(',')?s+',':s):s==='0'?d:s.replace(',','').length<5?s+d:s;
+const ok=()=>{if(!G)return;if(G.phase==='op')sag(karte()?'Tippe auf die Schalen.':'Wähle zuerst eine Umformung.');else if(G.phase==='num'||G.phase==='probe')pruefe()};
+const schwer=g=>(buchweg(g)||Array(9)).length;
+/* erst eine Schale (die Waage kippt), dann die andere, danach die neue Gleichung aufschreiben */
+const schale=i=>{if(!G||G.phase!=='op')return;
+  if(G.halb===i){G.halb=null;G.kippen=0;G.neu=null;zeig();return sag('Zurückgenommen.')}
+  const o=karte();if(!o)return sag(G.op?'Wie viel? Tippe zuerst eine Zahl ein.':'Wähle zuerst unten +, −, · oder :');
+  if(G.halb===null){const u=umform(G.g,o);if(u.err){beep([220,180],'triangle');return sag(u.err,'bad')}
+    if(o.t==='open'&&!(i?G.g.r:G.g.l).m)return sag('Auf dieser Schale gibt es keine Klammer.');
+    G.o=o;G.neu={l:u.g.l,r:u.g.r};
+    if(o.t!=='open'){G.halb=i;const x=G.A.x,L=wert(i?G.g.l:G.neu.l,x),R=wert(i?G.neu.r:G.g.r,x);G.kippen=L-R;beep([330,260],'triangle');zeig();return sag(`${i?'Rechts':'Links'} ist „${opText(o)}“ erledigt. Jetzt die andere Schale!`)}}
+  G.halb=null;G.kippen=0;const L=seite(G.neu.l,G.g.l,G.stil),R=seite(G.neu.r,G.g.r,G.stil);G.neu.L=L;G.neu.R=R;felder(L,R);
+  if(!G.fld.length)return uebernimm();
+  G.phase='num';beep([330,392],'triangle');zeig();sag(o.t==='open'?'Was steht jetzt da? Schreib die neue Gleichung auf.':'Wieder im Gleichgewicht. Wie heißt die neue Gleichung?')};
+const rueck=()=>{if(!G)return;if(G.phase==='num'||G.halb!==null){G.phase='op';G.halb=null;G.neu=null;G.kippen=0;G.fld=[]}else if(G.phase==='op'&&G.zeilen.length>(G.A.f?G.A.f.falsch:0)){const z=G.zeilen.pop();G.g={l:z.l,r:z.r}}else return;G.op=null;G.n='';G.xk=false;zeig();sag('Welche Umformung ist sinnvoll?')};
+
+/* ----- Ausrechnen und Probe prüfen ----- */
+const rechnung=f=>{const g=G.g,o=G.o,links=flach(G.neu.L).includes(f),s=links?g.l:g.r;
+  if(o.t==='open')return f.k==='x'?`${s.m} · ${s.p===1?'':s.p+' · '}x${s.num?` + ${s.num} · x`:''}`:`${s.m} · ${fmt(s.q)}${s.c?` ${s.c<0?'−':'+'} ${fmt(Math.abs(s.c))}`:''}`;
+  return f.k==='x'?`${s.num} · x ${opText(o)}`:f.k==='m'?`${s.m} ${opText(o)}`:`${fmt(s.c)} ${opText(o)}`};
+const pruefe=()=>{const leer=G.fld.findIndex(f=>isNaN(zahlVon(f.ein)));if(leer>=0){const war=G.akt;G.akt=leer;zeig();return sag(war===leer?'Trag zuerst eine Zahl ein.':'Und die nächste Lücke?')}
+  const falsch=G.fld.filter(f=>Math.abs(zahlVon(f.ein)-f.v)>1e-6);
+  if(!falsch.length)return G.phase==='num'?uebernimm():geschafft();
+  falsch.forEach(f=>f.x=true);G.akt=falsch[0].f;G.leben--;G.fehler++;G.sauber=false;G.serie=0;beep([200,140],'sawtooth');
+  if(G.phase==='num'){const x=G.A.x,s=G.neu,ge=f=>(zahlVon(f.ein)-f.v)*(f.k==='x'?x:f.k==='m'?1:f.k==='-'?-1:1),lk=flach(s.L);
+    const d=falsch.reduce((a,f)=>a+(lk.includes(f)?1:-1)*ge(f),0);G.kippen=d||1}
+  if(G.leben<=0)return aus();
+  zeig();sag(G.phase==='num'?`Die Waage kippt! Rechne nach: ${rechnung(falsch[0])}`:'Das stimmt nicht. Setz x ein und rechne noch einmal: zuerst Mal und Geteilt, dann Plus und Minus.','bad')};
+const uebernimm=()=>{const vor=schwer(G.g);G.zeilen.push({l:G.g.l,r:G.g.r,o:G.o});G.g={l:G.neu.l,r:G.neu.r};G.neu=null;G.op=null;G.n='';G.xk=false;G.fld=[];G.kippen=0;G.phase='op';beep([392,523]);
+  if(geloest(G.g)){const A=G.A,o=A.g,x=A.x;G.phase='probe';G.pw=wert(o.l,x);
+    const zwei=hatX(o.l)&&hatX(o.r),q=s=>({text:eingesetzt(s,x),T:probe(s,x),name:zwei?(s===o.l?'links: ':'rechts: '):''});
+    G.pr=[o.l,o.r].filter(hatX).map(q);felder(...G.pr.map(q=>q.T));zeig();return sag('x steht allein. Jetzt die Probe: Stimmt die Gleichung vom Anfang?')}
+  zeig();schwer(G.g)>=vor?sag('Das ist richtig gerechnet, aber die Gleichung ist nicht einfacher geworden. Mit „Zeile zurück“ kannst du es anders versuchen.'):sag('Im Gleichgewicht! Was ist der nächste Schritt?')};
+const geschafft=()=>{const L=LEVELS[G.l];G.phase='ende';G.auf=true;let t='';beep([523,659,784,1047]);
+  let p=10;if(G.sauber){G.serie++;p+=Math.min(G.serie-1,5)*2;t=G.serie>1?`${G.serie} Aufgaben in Folge ohne Fehler: ${p} Punkte`:`Ohne Fehler: ${p} Punkte`;if(G.serie%3===0&&G.leben<3){G.leben++;t+=' und ein Leben zurück'}}else{p=5;t='Gelöst: 5 Punkte'}
+  G.pkt+=p;if(L.endlos&&G.i+1>save.best){save.best=G.i+1;store()}
+  const letzte=!L.endlos&&G.i+1>=L.n;zeig();sag('');$('#ctrl').hidden=true;const e=$('#ende');e.hidden=false;
+  e.innerHTML=`<div><h2 class="good">x = ${fmt(G.A.x)} stimmt!</h2><p>${t}</p></div><button class="go">${letzte?'Ergebnis':'Weiter'}</button>`;
+  const b=e.querySelector('button');b.onclick=()=>{if(letzte)return schluss();G.pr=null;G.i++;lade()};b.focus({preventScroll:true})};
+const schluss=()=>{const i=G.l,m=G.fehler===0?3:G.fehler<=2?2:1,e=$('#ende'),w=i<7?i+1:-1;save.medal[i]=Math.max(save.medal[i]||0,m);save.pkt[i]=Math.max(save.pkt[i]||0,G.pkt);store();beep([523,659,784,1047,1319]);
+  e.innerHTML=`<div><h2>${LEVELS[i].zusatz?'Zusatz':'Level '+(i+1)} geschafft: ${MED[m]}</h2><p>${G.pkt} Punkte, ${G.fehler===0?'kein Fehler und kein Tipp':`${G.fehler}-mal Fehler oder Tipp. Gold gibt es ohne Fehler und Tipps`}.</p></div><button class="btn" id="noch">Nochmal</button><button class="go" id="wei">${w<0?'Menü':w===7?'Endlos spielen':'Nächstes Level'}</button>`;
+  $('#noch').onclick=()=>{G.pr=null;start(i)};$('#wei').onclick=()=>w<0?menu():start(w)};
+const aus=()=>{G.phase='ende';zeig();sag('');$('#ctrl').hidden=true;const e=$('#ende'),A=G.A,L=LEVELS[G.l],l=G.l;e.hidden=false;
+  e.innerHTML=`<div><h2 class="bad">Keine Leben mehr</h2><p>So geht ${term(A.g.l)} = ${term(A.g.r)}: <b>${A.w.map(o=>'| '+opText(o)).join(', dann ').replace(/ (?=[\d·:x])/g,' ')}</b>, also x = ${fmt(A.x)}</p>${L.endlos?`<p>Gelöst: ${G.i} · Rekord: ${save.best}</p>`:''}</div><button class="go" id="noch">Nochmal versuchen</button>`;$('#noch').onclick=()=>start(l)};
+const tipp=()=>{if(!G||$('#tipp').disabled)return;if(G.sauber)G.fehler++;G.sauber=false;G.serie=0;
+  if(G.phase==='num')return sag(`Tipp: Rechne ${rechnung(G.fld[G.akt])}.`);
+  if(G.phase==='probe')return sag('Tipp: Setz die Zahl für x in die erste Gleichung ein. Zuerst Mal und Geteilt, dann Plus und Minus.');
+  const o=naechster(G.g);sag({add:'Tipp: Beim x steht noch ein Minus. Was ist das Gegenteil von Minus?',sub:'Tipp: Beim x steht noch ein Plus. Was ist das Gegenteil von Plus?',mul:'Tipp: Das x wird noch geteilt. Was ist das Gegenteil von Geteilt?',div:'Tipp: Vor dem x steht noch ein Mal. Was ist das Gegenteil von Mal?',box:'Tipp: Auf beiden Seiten steht x. Nimm auf beiden Seiten gleich viele x weg (Minus, Zahl, x).',open:'Tipp: Löse zuerst die Klammer auf.'}[o.t])};
+
+/* ----- Level 6: Fehler suchen ----- */
+const suchZeig=()=>{const Z=G.A.f.zeilen,t=z=>`${html(seite(z.l,null,G.stil))} = ${html(seite(z.r,null,G.stil))}`;
+  $('#such').innerHTML=Z.slice(0,-1).map((z,i)=>`<button class="schritt" data-s="${i}"><small>Schritt ${i+1}</small><span>${t(z)}</span><i>| ${opText(z.o)}</i><span>${t(Z[i+1])}</span></button>`).join('')};
+$('#such').onclick=e=>{const b=e.target.closest('.schritt');if(!b||!G||G.phase!=='such')return;
+  if(+b.dataset.s!==G.A.f.falsch){b.disabled=true;b.classList.add('falsch');G.leben--;G.fehler++;G.sauber=false;G.serie=0;beep([200,140],'sawtooth');if(G.leben<=0)return aus();zeig();return sag('Dieser Schritt ist richtig gerechnet. Prüfe: Wurde auf beiden Seiten dasselbe gemacht, und stimmt das Ergebnis?','bad')}
+  G.phase='op';beep([523,659]);zeig();groesse();sag(`Gefunden! ${G.A.f.grund} Löse ab hier richtig weiter.`,'good')};
+
+$('#ops').onclick=e=>{const b=e.target.closest('.ops[data-o]');if(b)waehle(b.dataset.o)};
+$('#zif').onclick=e=>{const b=e.target.closest('.zi');if(b)taste(b.dataset.d)};
+$('#heft').onclick=e=>{const f=e.target.closest('.feld');if(f&&G&&(G.phase==='num'||G.phase==='probe')){G.akt=+f.dataset.f;zeig()}};
+$('#pL').onclick=()=>schale(0);$('#pR').onclick=()=>schale(1);$('#raus').onclick=()=>menu();$('#tipp').onclick=tipp;
+addEventListener('keydown',e=>{if(!G||G.bsp||G.phase==='ende'||e.ctrlKey||e.metaKey||e.altKey)return;const k=e.key,o={'+':'add','-':'sub','*':'mul',':':'div','/':'div'}[k];
+  if(/^\d$/.test(k))taste(k);else if(k===','||k==='.')taste(',');else if(k==='Backspace')taste('b');else if(k==='x'&&LEVELS[G.l].zusatz)taste('x');else if(o){e.preventDefault();waehle(o)}else if(k==='ArrowLeft')schale(0);else if(k==='ArrowRight')schale(1);else if(k==='Enter'&&G.phase!=='such'&&!e.target.closest('.pan')){e.preventDefault();ok()}});
 
 /* ===== Zeichnung ===== */
 const cv=$('#c'),x=cv.getContext('2d');let W=0,H=0,U=16,items=[[],[]],geister=[],kipp=0,rahmen=[[],[]],zuletzt=0;
-const groesse=()=>{const r=$('#stage').getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1);W=r.width;H=r.height;cv.width=Math.max(1,W*d);cv.height=Math.max(1,H*d);x.setTransform(d,0,0,d,0,0);if(G&&G.s)bau(true)};
+const groesse=()=>{const r=$('#stage').getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1);W=r.width;H=r.height;cv.width=Math.max(1,W*d);cv.height=Math.max(1,H*d);x.setTransform(d,0,0,d,0,0);if(G&&G.g)bau(true)};
 new ResizeObserver(groesse).observe($('#stage'));
 const BODEN=()=>H-62,PX=i=>W*(i?.75:.25),PB=()=>W*.45;
-/* Anordnung einer Seite in Einheiten U, Ursprung links unten; k Kiste, g Gewicht, b Ballon */
+/* Anordnung in Einheiten U, Ursprung links unten; k Kiste, g Gewicht, b Ballon, s Teil einer Kiste */
 const haufen=(k,g,ox,oy,out)=>{let w=0;for(let i=0;i<k;i++)out.push({t:'k',x:ox+Math.floor(i/2)*3.2,y:oy+(i%2)*3.1,w:3,h:3});if(k)w=Math.ceil(k/2)*3.2;
   if(g>0){if(k)w+=.3;for(let i=0;i<g;i++)out.push({t:'g',x:ox+w+Math.floor(i/5)*1.15,y:oy+(i%5)*1.1,w:1.05,h:1});w+=Math.ceil(g/5)*1.15}return w};
 const plan=s=>{const out=[],fr=[];let w=0;
   for(let i=0;i<s.m;i++){const b=haufen(s.p,s.q,w+.5,.5,out);fr.push({x:w,y:0,w:b+.8,h:s.p>1?7.2:s.q>3?6.3:4.3});w+=b+1.3}
-  const b=haufen(s.a,s.c,w,0,out);w+=b;if(!b&&s.m)w-=.5;
+  if(s.den>1){out.push({t:'s',x:w,y:0,w:4.6,h:4.6,d:s.den});w+=5;w+=haufen(0,s.c,w,0,out)}
+  else{const b=haufen(s.num,s.c,w,0,out);w+=b;if(!b&&s.m)w-=.5}
   if(s.c<0){const n=-s.c,bw=Math.min(6,n)*1.9,sh=Math.max(0,(bw-w)/2);out.forEach(o=>o.x+=sh);fr.forEach(o=>o.x+=sh);w=Math.max(w,bw);for(let i=0;i<n;i++)out.push({t:'b',x:(w-bw)/2+(i%6)*1.9,y:8.2+Math.floor(i/6)*2.3,w:1.7,h:2})}
   return{out,fr,w,h:Math.max(0,...out.map(o=>o.y+o.h),...fr.map(o=>o.h))}};
-const gross=s=>Math.abs(s.c)>60||s.q<0||s.a>12;
-const bau=sofort=>{if(!W||!H)return;const P=G.s.map(plan);G.text=!G.bild||G.s.some(gross);
-  U=Math.max(2,Math.min(24,...P.map(p=>Math.min((PB()-12)/Math.max(p.w,1),(BODEN()-62)/Math.max(p.h,7)))));
+const ohneBild=s=>Math.abs(s.c)>60||!Number.isInteger(s.c)||s.q<0||s.num>12||s.den>6||s.den>1&&s.num>1;
+const mitZug=(s,o)=>{const t=term(s);return o.t==='open'?t:(o.t==='mul'||o.t==='div')&&/ [+−] /.test(t)?`(${t}) ${opText(o)}`:`${t} ${opText(o)}`};
+const bau=sofort=>{if(!W||!H||!G||!G.g)return;const nu=i=>G.neu&&(G.phase==='num'||G.halb===i),g=[nu(0)?G.neu.l:G.g.l,nu(1)?G.neu.r:G.g.r];G.text=!G.A.bild||g.some(ohneBild);if(G.text){items=[[],[]];rahmen=[[],[]];return}
+  const P=g.map(plan);U=Math.max(2,Math.min(24,...P.map(p=>Math.min((PB()-12)/Math.max(p.w,1),(BODEN()-62)/Math.max(p.h,7)))));
+  if(U<5.5){G.text=true;items=[[],[]];rahmen=[[],[]];return} /* zu klein zum Erkennen */
   P.forEach((p,i)=>{const alt=items[i].slice(),ox=PX(i)-p.w*U/2,by=BODEN();
-    items[i]=p.out.map(o=>{const z={t:o.t,tx:ox+o.x*U,ty:by-(o.y+o.h)*U,w:o.w*U,h:o.h*U},j=alt.findIndex(a=>a.t===o.t),v=j<0?null:alt.splice(j,1)[0];z.x=v&&!sofort?v.x:z.tx;z.y=v&&!sofort?v.y:sofort||RUHIG?z.ty:z.ty-40;return z});
-    if(!sofort&&!RUHIG&&!G.text)alt.forEach(a=>geister.push({...a,i,z:1}));
+    items[i]=p.out.map(o=>{const z={t:o.t,d:o.d,tx:ox+o.x*U,ty:by-(o.y+o.h)*U,w:o.w*U,h:o.h*U},j=alt.findIndex(a=>a.t===o.t),v=j<0?null:alt.splice(j,1)[0];z.x=v&&!sofort?v.x:z.tx;z.y=v&&!sofort?v.y:sofort||RUHIG?z.ty:z.ty-40;return z});
+    if(!sofort&&!RUHIG)alt.forEach(a=>geister.push({...a,i,z:1}));
     rahmen[i]=p.fr.map(f=>({x:ox+f.x*U,y:by-(f.y+f.h)*U,w:f.w*U,h:f.h*U}))})};
 const rr=(a,b,w,h,r)=>{x.beginPath();x.moveTo(a+r,b);x.arcTo(a+w,b,a+w,b+h,r);x.arcTo(a+w,b+h,a,b+h,r);x.arcTo(a,b+h,a,b,r);x.arcTo(a,b,a+w,b,r);x.closePath()};
 const schrift=s=>{x.font=`800 ${s}px "Segoe UI",system-ui,-apple-system,sans-serif`};
 const teil=(o,dy,i)=>{const a=o.x,b=o.y+dy,{w,h}=o;x.textAlign='center';x.textBaseline='middle';x.lineWidth=1.5;
-  if(o.t==='k'){const auf=G.auf&&G.fertig;rr(a,b,w,h,3);x.fillStyle=auf?'#fff3cf':'#d9a45f';x.fill();x.strokeStyle='#7d5220';x.stroke();
+  if(o.t==='k'){const auf=G.auf;rr(a,b,w,h,3);x.fillStyle=auf?'#fff3cf':'#d9a45f';x.fill();x.strokeStyle='#7d5220';x.stroke();
     if(!auf){x.beginPath();x.moveTo(a,b+h*.2);x.lineTo(a+w,b+h*.2);x.moveTo(a,b+h*.8);x.lineTo(a+w,b+h*.8);x.stroke()}
-    schrift(h*.54);x.fillStyle='#3a2206';x.fillText(auf?G.A.x:'x',a+w/2,b+h*.5)}
+    schrift(h*.54);x.fillStyle='#3a2206';x.fillText(auf?fmt(G.A.x):'x',a+w/2,b+h*.5)}
+  else if(o.t==='s'){const sh=h/o.d;x.setLineDash([5,4]);x.strokeStyle='#a98a62';for(let k=1;k<o.d;k++)x.strokeRect(a,b+h-(k+1)*sh,w,sh);x.setLineDash([]);x.fillStyle='#d9a45f';x.fillRect(a,b+h-sh,w,sh);x.strokeStyle='#7d5220';x.strokeRect(a,b+h-sh,w,sh);schrift(Math.min(sh*.78,w*.26));x.fillStyle='#3a2206';x.fillText(`x : ${o.d}`,a+w/2,b+h-sh*.48)}
   else if(o.t==='g'){rr(a,b,w,h,2);x.fillStyle='#4a6fa8';x.fill();x.strokeStyle='#fff';x.lineWidth=1;x.stroke();if(h>=13){schrift(h*.68);x.fillStyle='#fff';x.fillText('1',a+w/2,b+h*.54)}}
   else{const cx=a+w/2;x.strokeStyle='#8b97ab';x.lineWidth=1;x.beginPath();x.moveTo(cx,b+h);x.lineTo(PX(i)+(cx-PX(i))*.5,BODEN()+dy);x.stroke();
     x.beginPath();x.ellipse(cx,b+h/2,w/2,h/2,0,0,7);x.fillStyle='#c9443e';x.fill();if(w>=17){schrift(w*.5);x.fillStyle='#fff';x.fillText('−1',cx,b+h/2)}}};
-const bild=t=>{requestAnimationFrame(bild);if(!G||!G.s||!W)return;const dt=Math.min(.05,(t-zuletzt)/1000);zuletzt=t;
-  const d=wert(G.s[0],G.A.x)-wert(G.s[1],G.A.x),ziel=d?Math.sign(d)*Math.min(26,12+Math.abs(d)*1.5):0;kipp+=RUHIG?ziel-kipp:(ziel-kipp)*Math.min(1,dt*7);
+const bild=t=>{requestAnimationFrame(bild);if(!G||!G.g||!W)return;const dt=Math.min(.05,(t-zuletzt)/1000);zuletzt=t;
+  const d=G.kippen,ziel=d?Math.sign(d)*Math.min(26,14+Math.abs(d)*1.5):0;kipp+=RUHIG?ziel-kipp:(ziel-kipp)*Math.min(1,dt*7);
   x.clearRect(0,0,W,H);const by=BODEN(),cx=W/2,py=by+24;
-  /* Ständer und Balken */
   x.fillStyle='#56627a';x.beginPath();x.moveTo(cx,py-6);x.lineTo(cx+26,H-6);x.lineTo(cx-26,H-6);x.closePath();x.fill();x.fillRect(cx-70,H-8,140,6);
   x.strokeStyle='#33415a';x.lineWidth=8;x.lineCap='round';x.beginPath();x.moveTo(PX(0),py+kipp);x.lineTo(PX(1),py-kipp);x.stroke();
-  x.fillStyle='#f2c44d';x.beginPath();x.arc(cx,py,8,0,7);x.fill();
+  x.fillStyle=Math.abs(kipp)>3?'#b3261e':'#f2c44d';x.beginPath();x.arc(cx,py,8,0,7);x.fill();
   [0,1].forEach(i=>{const dy=i?-kipp:kipp,w=PB();x.strokeStyle='#33415a';x.lineWidth=5;x.beginPath();x.moveTo(PX(i),py+dy);x.lineTo(PX(i),by+6+dy);x.stroke();rr(PX(i)-w/2,by+dy,w,8,4);x.fillStyle='#33415a';x.fill();
     items[i].forEach(o=>{const f=RUHIG?1:Math.min(1,dt*9);o.x+=(o.tx-o.x)*f;o.y+=(o.ty-o.y)*f});
-    if(G.text&&!G.auf){const bh=Math.min(110,by*.55),bw=w*.82;rr(PX(i)-bw/2,by-bh+dy,bw,bh,8);x.fillStyle='#e9eef6';x.fill();x.strokeStyle='#8b97ab';x.lineWidth=2;x.stroke();const tx=term(G.s[i]);let sz=34;schrift(sz);sz=Math.min(sz,sz*(bw-20)/x.measureText(tx).width);schrift(sz);x.fillStyle='#1c2638';x.textAlign='center';x.textBaseline='middle';x.fillText(tx,PX(i),by-bh/2+dy)}
-    else{rahmen[i].forEach(f=>{rr(f.x,f.y+dy,f.w,f.h,7);x.fillStyle='#efe4fa';x.fill();x.strokeStyle='#7a4bb0';x.lineWidth=2;x.stroke()});items[i].forEach(o=>teil(o,dy,i))}});
-  geister=geister.filter(g=>(g.z-=dt*2.2)>0);geister.forEach(g=>{x.globalAlpha=g.z;g.y-=dt*150;if(g.t==='b'){x.fillStyle='#c9443e';x.beginPath();x.ellipse(g.x+g.w/2,g.y+g.h/2,g.w/2,g.h/2,0,0,7);x.fill()}else teil(g,0,g.i)});x.globalAlpha=1};
+    if(G.text){const bh=Math.min(110,by*.5),bw=w*.86;rr(PX(i)-bw/2,by-bh+dy,bw,bh,8);x.fillStyle='#e9eef6';x.fill();x.strokeStyle='#8b97ab';x.lineWidth=2;x.stroke();const s=i?G.g.r:G.g.l,tx=G.auf?fmt(G.A.x):G.neu&&(G.phase==='num'||G.halb===i)?mitZug(s,G.o):term(s);let sz=34;schrift(sz);sz=Math.min(sz,sz*(bw-20)/x.measureText(tx).width);schrift(sz);x.fillStyle='#1c2638';x.textAlign='center';x.textBaseline='middle';x.fillText(tx,PX(i),by-bh/2+dy)}
+    else{rahmen[i].forEach(f=>{rr(f.x,f.y+dy,f.w,f.h,7);x.fillStyle='#efe4fa';x.fill();x.strokeStyle='#7a4bb0';x.lineWidth=2;x.stroke()});items[i].forEach(o=>teil(o,dy,i))}
+    /* gewählte Umformung über beiden Schalen */
+    const o=G.phase==='num'?G.o:G.phase==='op'?karte():null,voll=G.phase==='num'||G.halb===i;if(o&&o.t!=='open'){const tx=opText(o);schrift(22);const tw=x.measureText(tx).width+28;rr(PX(i)-tw/2,10,tw,38,9);x.fillStyle=voll?'#a3440f':'#fff';x.fill();x.strokeStyle='#a3440f';x.lineWidth=2;x.stroke();x.fillStyle=voll?'#fff':'#a3440f';x.textAlign='center';x.textBaseline='middle';x.fillText(tx,PX(i),30)}});
+  geister=geister.filter(g=>(g.z-=dt*2.2)>0);geister.forEach(g=>{x.globalAlpha=g.z;g.y-=dt*150;if(g.t==='b'){x.fillStyle='#c9443e';x.beginPath();x.ellipse(g.x+g.w/2,g.y+g.h/2,g.w/2,g.h/2,0,0,7);x.fill()}else if(g.t!=='s')teil(g,0,g.i)});x.globalAlpha=1};
 menu();requestAnimationFrame(bild);
 </script>
 </body>
