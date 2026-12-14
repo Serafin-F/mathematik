@@ -23,6 +23,7 @@ const INHALTE = {
       { art: 'Übung', name: 'Koordinatensystem', text: 'Punkte ablesen, einzeichnen, Quadranten', link: 'uebungen/uebungen-1-schularbeit.html#t6' } ] },
     { thema: 'Brüche', zeichen: '¾', eintraege: [
       { art: 'Lernspiel', name: 'Balkensturz', text: 'Einstieg: darstellen, umwandeln, kürzen, erweitern, vergleichen und ordnen', link: 'spiele/brueche.html' },
+      { art: 'Übung', name: 'HÜ: Brüche kürzen und erweitern', text: '15 leichte Aufgaben und 5 Zusatzaufgaben', link: 'uebungen/brueche-kuerzen-erweitern.html' },
       { art: 'Übung', name: 'Bruchrechnen-Trainer', text: 'Addieren, subtrahieren, dividieren, kürzen und Bruchteile berechnen', link: 'uebungen/bruchrechnen.html' } ] },
     { thema: 'Spiegeln', zeichen: 'A′', eintraege: [
       { art: 'Erklärung', name: 'Punkte spiegeln', text: 'Punkte an einer Achse spiegeln', link: 'erklaerungen/spiegeln.html' } ] },
