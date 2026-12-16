@@ -54,6 +54,13 @@ details{margin-top:14px}
 summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:700;color:var(--k)}
 .balken{display:flex;height:30px;border:2px solid var(--text);border-radius:4px;overflow:hidden;margin:6px 0 4px;background:#fff}
 .balken i{flex:1;border-right:2px solid var(--text)}.balken i:last-child{border-right:0}.balken i.v{background:var(--gelb)}
+/* Bild zur Antwort */
+.vis{margin-top:12px;display:grid;gap:4px}
+.vis .vz{display:grid;grid-template-columns:64px 1fr;gap:10px;align-items:center}
+.vis .vz .balken{margin:2px 0}
+.vis .br{font-size:.86em;font-weight:700;margin:0 2px}
+.vis .br>span{padding:0 4px;min-width:100%;text-align:center}
+.vis .br>span:first-child{border-bottom:2px solid currentColor}
 /* Ergebnis */
 .zahl{font-size:clamp(44px,12vw,64px);line-height:1.05;font-weight:800;color:var(--k);letter-spacing:-.02em}
 .erg{display:grid;gap:8px;margin-top:14px}
@@ -143,6 +150,15 @@ const app=document.getElementById('app');
 const oben=()=>scrollTo(0,0);
 const balken=([z,n])=>`<div class="balken">${Array.from({length:n},(_,i)=>`<i class="${i<z?'v':''}"></i>`).join('')}</div>`;
 
+/* Balken für beliebige Eingaben: bei Brüchen über 1 mehrere Balken, bei unsinnigen Zahlen ein Hinweis */
+const balkenX=([z,n])=>{if(!(n>0)||n>40||z>3*n)return '<p class="leise" style="font-size:15px">Zu viele Teile zum Zeichnen.</p>';
+  const r=Math.max(1,Math.ceil(z/n));return `<div>${Array.from({length:r},(_,k)=>balken([Math.max(0,Math.min(n,z-k*n)),n])).join('')}</div>`};
+/* Bild zur Antwort: gegebener Bruch und eingetippter Bruch, egal ob richtig oder falsch */
+const visu=(a,w)=>{if(a.opt){const o=a.opt[w[0]];return `<div class="vis"><div class="vz">${br(...o)}${balkenX(o)}</div></div>`}
+  let k=0;const r=a.rechts.map(v=>v===null?w[k++]:v);
+  return `<div class="vis"><p class="leise" style="font-size:15px">${a.art==='f'?'Oben: links · unten: rechts':'Oben: gegeben · unten: deine Antwort'}</p>
+  <div class="vz">${br(...a.links)}${balkenX(a.links)}</div><div class="vz">${br(...r)}${balkenX(r)}</div></div>`};
+
 const zeigeStart=()=>{app.innerHTML=`<h1>Brüche kürzen und erweitern</h1><p class="leise" style="margin-top:6px">Hausübung</p>
   <div class="karte"><p>Löse die 15 Aufgaben. Bei jeder Aufgabe hast du <b style="display:inline">2 Versuche</b>. Wenn du schnell bist, mach auch die 5 Zusatzaufgaben.</p>
   <ul class="teile"><li><b>1. Kürzen</b><span class="leise">5 Aufgaben</span></li><li><b>2. Erweitern</b><span class="leise">5 Aufgaben</span></li><li><b>3. Gemischt</b><span class="leise">5 Aufgaben</span></li><li><b>Zusatz</b><span class="leise">5 Aufgaben für Schnelle</span></li></ul>
@@ -158,7 +174,7 @@ const zeigeAufgabe=()=>{const i=S.i,a=S.auf[i],t=Math.floor(i/5),T=TEILE[t];let 
   <div class="felder" aria-hidden="true">${[0,1,2,3,4].map(k=>`<span class="feld s${S.erg[t*5+k]}${k===i%5?' jetzt':''}"></span>`).join('')}</div>
   <form class="karte" novalidate><p class="auftrag">${a.text}</p>${mitte}<div id="meld" role="status"></div><div class="knoepfe"><button class="knopf" id="ok">Prüfen</button></div></form>
   <details ${i%5===0?'open':''}><summary>So geht’s</summary><div class="karte" style="margin-top:0"><p>${T.info}</p>${T.bsp?`<div class="satz">${br(...T.bsp[0])} = ${br(T.bsp[2],T.bsp[3])} = ${br(...T.bsp[1])}</div>${balken(T.bsp[0])}${balken(T.bsp[1])}<p class="leise" style="font-size:16px">Gleich viel gefärbt, nur anders eingeteilt.</p>`:''}</div></details>`;
-  const ins=[...app.querySelectorAll('input')],meld=document.getElementById('meld'),ok=document.getElementById('ok'),sag=(k,h)=>{meld.innerHTML=`<div class="meld ${k}">${h}</div>`};
+  const ins=[...app.querySelectorAll('input')],meld=document.getElementById('meld'),ok=document.getElementById('ok'),sag=(k,h,v)=>{meld.innerHTML=`<div class="meld ${k}">${h}</div>${v||''}`};
   const weg=()=>a.opt?`<p>${a.erkl}</p>`:`<div class="satz">${br(...a.links)} = ${a.mitte?br(...a.mitte)+' = ':''}${br(...a.weg)} = ${br(...a.ziel)}</div>`;
   if(S.versuch)sag('hinweis',`<b>2. Versuch</b>${a.tipp}`);
   app.querySelectorAll('.wahl button').forEach(b=>{b.type='button';b.onclick=()=>{gewaehlt=+b.dataset.k;app.querySelectorAll('.wahl button').forEach(c=>{c.classList.toggle('an',c===b);c.classList.remove('falsch')})}});
@@ -171,12 +187,12 @@ const zeigeAufgabe=()=>{const i=S.i,a=S.auf[i],t=Math.floor(i/5),T=TEILE[t];let 
     if(fertig){S.i===15||S.i===20?zeigeErgebnis():zeigeAufgabe();return}
     if(a.opt?gewaehlt===null:ins.some(x=>!x.value)){const leer=ins.find(x=>!x.value);if(leer&&leer!==document.activeElement&&ins.length>1){leer.focus();return}
       sag('hinweis',a.opt?'Wähle zuerst einen Bruch aus.':'Schreibe zuerst eine Zahl in jedes Feld.');return}
-    const w=a.opt?[gewaehlt]:ins.map(x=>+x.value),r=pruefe(a,w);
-    if(r==='richtig'){sag('gut',`<b>${S.versuch?'Richtig, beim 2. Versuch.':'Richtig!'}</b>${a.opt?a.erkl:weg()}`);ende(S.versuch?2:1)}
-    else if(r==='weiter'){sag('hinweis',`<b>Fast fertig!</b>Das stimmt, aber du kannst ${br(...w)} noch weiter kürzen. Das zählt nicht als Fehler.`)}
+    const w=a.opt?[gewaehlt]:ins.map(x=>+x.value),r=pruefe(a,w),v=visu(a,w);
+    if(r==='richtig'){sag('gut',`<b>${S.versuch?'Richtig, beim 2. Versuch.':'Richtig!'}</b>${a.opt?a.erkl:weg()}`,v);ende(S.versuch?2:1)}
+    else if(r==='weiter'){sag('hinweis',`<b>Fast fertig!</b>Das stimmt, aber du kannst ${br(...w)} noch weiter kürzen. Das zählt nicht als Fehler.`,v)}
     else{if(a.opt)app.querySelector('.wahl .an').classList.replace('an','falsch');
-      if(!S.versuch){S.versuch=1;merke();gewaehlt=null;sag('schlecht',`<b>Das stimmt noch nicht. Du hast noch einen Versuch.</b>${a.tipp}`);if(ins[0])ins[0].select()}
-      else{sag('schlecht',`<b>Leider falsch. So wäre es richtig:</b>${weg()}`);ende(3)}}};
+      if(!S.versuch){S.versuch=1;merke();gewaehlt=null;sag('schlecht',`<b>Das stimmt noch nicht. Du hast noch einen Versuch.</b>${a.tipp}`,v);if(ins[0])ins[0].select()}
+      else{sag('schlecht',`<b>Leider falsch. So wäre es richtig:</b>${weg()}`,v);ende(3)}}};
   oben();if(ins[0]&&matchMedia('(hover:hover)').matches)ins[0].focus()};
 
 const zeigeErgebnis=()=>{const gut=S.erg.slice(0,15).filter(e=>e===1||e===2).length,erst=S.erg.slice(0,15).filter(e=>e===1).length,zus=S.erg.slice(15).filter(e=>e===1||e===2).length,mitZ=S.i===20;
